@@ -23,13 +23,13 @@ Buka http://localhost:8000. Bisa juga dipublikasikan lewat **GitHub Pages**
 
 ## Memperbarui data
 
-Angka pendidikan/kesehatan/sosial per kecamatan diisi di `data/depok.json`:
+Angka per kecamatan untuk tiap tema ada di `data/depok.json`, bagian `tema_kecamatan[].nilai`:
 
 ```json
-"data_tema": { "tahun": 2024, "nilai": { "Beji": { "sd": 30, "puskesmas": 2 } } }
+{ "id": "kesehatan", "nilai": { "Beji": { "puskesmas": 2, "posyandu": 90 } } }
 ```
 
-ID indikator ada di `tema_kecamatan`. Total kota dihitung otomatis bila ke-11 kecamatan terisi.
+Total kota dihitung otomatis bila ke-11 kecamatan terisi.
 
 Semua angka ada di `data/depok.json`. Untuk mengambil data resmi lewat WebAPI BPS:
 
@@ -43,7 +43,8 @@ python scripts/fetch_bps.py ambil <var_id>
 
 - **Filter kecamatan**: lewat menu, chip, klik peta, atau klik peringkat; semua bagian ikut berubah dan URL bisa dibagikan (mis. `index.html#sukmajaya`)
 - Profil kecamatan: penduduk, luas, kepadatan vs rata-rata kota, daftar kelurahan
-- Pendidikan, kesehatan, agama & sosial per kecamatan (diisi di `data_tema.nilai`)
+- Pendidikan per kecamatan: jumlah PAUD, TK, SD, SMP, SMA, SMK (Kemendikdasmen); peta bisa diwarnai menurut jumlah sekolah
+- Kesehatan per kecamatan: kerangka sudah ada, angka belum tersedia
 
 - Peta kecamatan yang bisa diwarnai menurut kepadatan, jumlah penduduk, atau luas
 
@@ -52,6 +53,11 @@ python scripts/fetch_bps.py ambil <var_id>
 - Penduduk, kepadatan, dan luas wilayah per kecamatan (11 kecamatan)
 - Tren IPM, kemiskinan, pengangguran terbuka, dan pertumbuhan PDRB
 - Tombol tabel data; tampilan gelap/terang mengikuti pengaturan perangkat
+
+## Sumber data lain
+
+- **Pendidikan**: [Kemendikdasmen, Data Referensi Pendidikan](https://referensi.data.kemendikdasmen.go.id/satpen/dikdas/026600/2), Kota Depok (kode 026600), diakses 17 Desember 2026.
+- **Kesehatan**: belum tersedia. Satu Data Kota Depok, Open Data Jawa Barat, dan Satu Data Indonesia menolak akses dari server pembuat dashboard.
 
 ## Sumber peta
 

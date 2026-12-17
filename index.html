@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Statistik Kota Depok</title>
-<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS dengan filter per kecamatan: peta interaktif 11 kecamatan, profil kecamatan beserta daftar kelurahan, jumlah penduduk, kepadatan, serta bagian pendidikan, kesehatan, dan sosial. Tampilan putih dan hijau dengan angka besar yang beranimasi, grafik tren IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.">
+<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS dengan filter per kecamatan: peta interaktif 11 kecamatan, profil kecamatan beserta daftar kelurahan, jumlah penduduk, kepadatan, serta jumlah sekolah per kecamatan dan bagian kesehatan. Tampilan putih dan hijau dengan angka besar yang beranimasi, grafik tren IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -184,6 +184,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
         <button data-m="dens" aria-pressed="true">Kepadatan</button>
         <button data-m="penduduk" aria-pressed="false">Penduduk</button>
         <button data-m="luas_km2" aria-pressed="false">Luas</button>
+        <button data-m="sekolah" aria-pressed="false">Sekolah</button>
       </div>
       <svg id="map" role="img" aria-label="Peta 11 kecamatan Kota Depok. Klik kecamatan untuk memfilter."></svg>
       <div class="scale"><span id="smin"></span><i id="sbar"></i><span id="smax"></span></div>
@@ -212,7 +213,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 
   <section id="layanan">
     <span class="tag" id="tagTema"></span>
-    <h2>Pendidikan, kesehatan, dan fasilitas sosial</h2>
+    <h2>Pendidikan dan kesehatan</h2>
     <p class="sub" id="subTema"></p>
     <div class="themes" id="themes"></div>
   </section>
@@ -271,6 +272,7 @@ const METRIC = {
   dens:     {nama:'Kepadatan', unit:'jiwa/km²', dec:0},
   penduduk: {nama:'Penduduk',  unit:'jiwa',     dec:0},
   luas_km2: {nama:'Luas',      unit:'km²',      dec:2},
+  sekolah:  {nama:'Sekolah SD–SMK', unit:'sekolah', dec:0},
 };
 let D, G, KEC, CITY, metric = 'dens', kec = null; // kec = selected kecamatan name or null
 
@@ -395,7 +397,7 @@ function renderBars(){
   const order = [...KEC].sort((a,b) => b[metric] - a[metric]), max = order[0][metric];
   $('#bars').innerHTML = order.map(k => `<button class="bar${k.nama===kec?' sel':''}" data-k="${esc(k.nama)}" aria-pressed="${k.nama===kec}"><span class="n">${esc(k.nama)}</span><span class="tr"><i style="width:${(k[metric]/max*100).toFixed(1)}%"></i></span><span class="v">${fmt(k[metric], METRIC[metric].dec)}</span></button>`).join('')
     + `<p class="unit">${METRIC[metric].nama} (${METRIC[metric].unit}) · klik nama untuk memfilter</p>`;
-  $$('.bar').forEach(b => b.addEventListener('click', () => setKec(kec === b.dataset.k ? null : b.dataset.k)));
+  $$('#bars .bar').forEach(b => b.addEventListener('click', () => setKec(kec === b.dataset.k ? null : b.dataset.k)));
   $('#tagPop').textContent = kec ? `Kecamatan ${kec}` : 'Seluruh kota';
   if (kec){
     const k = KEC.find(x => x.nama === kec);
@@ -408,28 +410,44 @@ function renderBars(){
   $$('#tbKec tr').forEach(r => r.classList.toggle('hl', r.cells[0]?.textContent === kec));
 }
 
-/* ---------- themes: pendidikan, kesehatan, sosial ---------- */
+/* ---------- themes: pendidikan, kesehatan ---------- */
 function renderThemes(){
-  const T = D.data_tema, nilai = T.nilai || {};
-  const valFor = (id) => {
-    if (kec) return nilai[kec]?.[id];
-    const xs = KEC.map(k => nilai[k.nama]?.[id]);
-    return xs.every(v => typeof v === 'number') ? xs.reduce((a,b)=>a+b, 0) : undefined;
-  };
-  let filled = 0, total = 0;
-  $('#themes').innerHTML = D.tema_kecamatan.map(th => `
-    <div class="theme fade">
-      <h3>${esc(th.nama)}</h3>
-      <p class="src">${esc(th.sumber.replace('...', kec || 'per kecamatan'))}${T.tahun ? ', ' + esc(T.tahun) : ''}</p>
-      ${th.indikator.every(ind => typeof valFor(ind.id) !== 'number') ? (total += th.indikator.length, `<div class="kel">${th.indikator.map(ind => `<span>${esc(ind.nama)}: belum diisi</span>`).join('')}</div>`) : `<div class="tiles">${th.indikator.map(ind => {
-        const v = valFor(ind.id); total++; if (typeof v === 'number') filled++;
-        const per = typeof v === 'number' && kec ? ` · ${fmt(v / KEC.find(x=>x.nama===kec).penduduk * 1e4, 1)} per 10.000 jiwa` : '';
-        return `<div class="tile${typeof v === 'number' ? '' : ' empty'}"><div class="t">${esc(ind.nama)}</div><span class="num">${typeof v === 'number' ? fmt(v) : '—'}</span><small>${typeof v === 'number' ? esc(ind.satuan) + per : 'belum diisi'}</small></div>`;
-      }).join('')}</div>`}
-    </div>`).join('') + (filled < total ? `
-    <div class="empty-note"><b>Angka pendidikan, kesehatan, dan sosial belum diisi.</b> Datanya ada di publikasi BPS <i>Kecamatan ${esc(kec || '…')} Dalam Angka</i>, tetapi situs BPS tidak bisa diakses otomatis saat dashboard ini dibuat. Angka akan muncul di sini begitu diisi di <code>data/depok.json</code> (bagian <code>data_tema.nilai</code>).</div>` : '');
+  const isNum = v => typeof v === 'number';
+  const k0 = kec && KEC.find(x => x.nama === kec);
+  $('#themes').innerHTML = D.tema_kecamatan.map(th => {
+    const nilai = th.nilai || {};
+    const city = id => { const xs = KEC.map(k => nilai[k.nama]?.[id]); return xs.every(isNum) ? xs.reduce((a,b)=>a+b, 0) : undefined; };
+    const val = id => kec ? nilai[kec]?.[id] : city(id);
+    const has = th.indikator.some(ind => isNum(val(ind.id)));
+    const src = th.url ? `<a href="${esc(th.url)}" target="_blank" rel="noopener">${esc(th.sumber)}</a>` : esc(th.sumber);
+    if (!has) return `<div class="theme fade"><h3>${esc(th.nama)}</h3>
+      <div class="kel">${th.indikator.map(ind => `<span>${esc(ind.nama)}: belum tersedia</span>`).join('')}</div>
+      <div class="empty-note">${esc(th.catatan || '')}</div></div>`;
+    const tiles = th.indikator.map(ind => {
+      const v = val(ind.id), c = city(ind.id);
+      if (!isNum(v)) return `<div class="tile empty"><div class="t">${esc(ind.nama)}</div><span class="num">—</span><small>belum tersedia</small></div>`;
+      const pop = k0 ? k0.penduduk : CITY.penduduk;
+      const extra = k0 && isNum(c) ? `${fmt(v / c * 100, 1)}% dari kota · ` : '';
+      return `<div class="tile"><div class="t">${esc(ind.nama)}</div><span class="num" data-v="0" data-to="${v}">${fmt(v)}</span><small>${extra}${fmt(v / pop * 1e4, 1)} per 10.000 jiwa</small></div>`;
+    }).join('');
+    const main = th.indikator.filter(i => ['sd','smp','sma','smk'].includes(i.id));
+    let rank = '';
+    if (main.length && KEC.every(k => main.every(i => isNum(nilai[k.nama]?.[i.id])))) {
+      const rows = KEC.map(k => ({nama:k.nama, v: main.reduce((a,i)=>a+nilai[k.nama][i.id], 0)})).sort((a,b)=>b.v-a.v);
+      const mx = rows[0].v;
+      rank = `<p class="src" style="margin:18px 0 6px">Jumlah SD sampai SMK per kecamatan · klik nama untuk memfilter</p><div class="bars">${rows.map(r =>
+        `<button class="bar tbar${r.nama===kec?' sel':''}" data-k="${esc(r.nama)}"><span class="n">${esc(r.nama)}</span><span class="tr"><i style="width:${(r.v/mx*100).toFixed(1)}%"></i></span><span class="v">${fmt(r.v)}</span></button>`).join('')}</div>`;
+    }
+    return `<div class="theme fade"><h3>${esc(th.nama)}</h3>
+      <p class="src">Sumber: ${src}${th.diakses ? ', diakses ' + esc(th.diakses) : ''}. ${esc(th.catatan || '')}</p>
+      <div class="tiles">${tiles}</div>${rank}</div>`;
+  }).join('');
+  $$('.tbar').forEach(b => b.addEventListener('click', () => setKec(kec === b.dataset.k ? null : b.dataset.k)));
+  $$('#themes .num[data-to]').forEach(n => tween(n, +n.dataset.to, v => fmt(Math.round(v))));
   $('#tagTema').textContent = kec ? `Kecamatan ${kec}` : 'Seluruh kota';
-  $('#subTema').textContent = kec ? `Fasilitas di Kecamatan ${kec}, dengan rasio per 10.000 penduduk bila datanya tersedia.` : 'Jumlah fasilitas di seluruh kota, hasil penjumlahan 11 kecamatan. Pilih kecamatan untuk melihat rinciannya.';
+  $('#subTema').textContent = kec
+    ? `Sekolah dan fasilitas di Kecamatan ${kec}, dengan porsinya terhadap kota dan rasio per 10.000 penduduk (SP2020).`
+    : 'Jumlah sekolah dan fasilitas di seluruh kota, hasil penjumlahan 11 kecamatan. Pilih kecamatan untuk melihat rinciannya.';
 }
 
 /* ---------- line chart ---------- */
@@ -477,7 +495,8 @@ function render(){
 }
 
 function init(){
-  KEC = D.kecamatan.data.map(k => ({...k, dens: k.penduduk / k.luas_km2}));
+  const edu = D.tema_kecamatan.find(t => t.id === 'pendidikan')?.nilai || {};
+  KEC = D.kecamatan.data.map(k => ({...k, dens: k.penduduk / k.luas_km2, sekolah: ['sd','smp','sma','smk'].reduce((a,i) => a + (edu[k.nama]?.[i] || 0), 0)}));
   const pTot = KEC.reduce((a,k)=>a+k.penduduk, 0), lTot = KEC.reduce((a,k)=>a+k.luas_km2, 0);
   CITY = {penduduk: pTot, luas: lTot, dens: pTot / lTot};
   const names = [...KEC].map(k=>k.nama).sort((a,b)=>a.localeCompare(b));
@@ -492,7 +511,7 @@ function init(){
   table('#tbPop', ['Tahun','Penduduk (jiwa)'], D.penduduk_tahunan.data.map(d => [d[0], fmt(d[1])]));
   table('#tbKec', ['Kecamatan','Kelurahan','Luas (km²)','Penduduk','Kepadatan'], names.map(n => { const k = KEC.find(x=>x.nama===n); return [n, k.kelurahan.length, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]; }));
 
-  $('#srcNote').innerHTML = `<b>Sumber data:</b> ${esc(D.meta.sumber)}. Diperbarui ${esc(D.meta.diperbarui)}.`;
+  $('#srcNote').innerHTML = `<b>Sumber data:</b> ${esc(D.meta.sumber)}. ${esc(D.meta.sumber_lain || '')} Diperbarui ${esc(D.meta.diperbarui)}.`;
   $('#dataNote').textContent = D.meta.catatan;
   $('#mapNote').textContent = 'Peta: ' + (G.properties?.sumber || 'batas kecamatan Kemendagri 2020') + '.';
 

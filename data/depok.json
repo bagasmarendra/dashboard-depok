@@ -2,7 +2,8 @@
  "meta": {
   "sumber": "BPS Kota Depok — publikasi 'Kota Depok Dalam Angka' & tabel statistik depokkota.bps.go.id",
   "catatan": "Angka dimasukkan manual dari publikasi BPS Kota Depok. Cocokkan dengan tabel resmi sebelum dipakai untuk keperluan resmi, atau perbarui lewat scripts/fetch_bps.py.",
-  "diperbarui": "2026-12-17"
+  "diperbarui": "2026-12-17",
+  "sumber_lain": "Pendidikan: Kemendikdasmen, Data Referensi Pendidikan (diakses 17 Desember 2026)."
  },
  "ringkasan": {
   "luas_km2": 200.29,
@@ -306,39 +307,138 @@
   {
    "id": "pendidikan",
    "nama": "Pendidikan",
-   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Pendidikan",
+   "sumber": "Kemendikdasmen — Data Referensi Pendidikan (Dapodik), Kota Depok, kode wilayah 026600",
+   "url": "https://referensi.data.kemendikdasmen.go.id/satpen/dikdas/026600/2",
+   "diakses": "2026-12-17",
+   "catatan": "Jumlah satuan pendidikan negeri dan swasta. SD termasuk MI dan sederajat; SMP termasuk MTs dan sederajat; PAUD = TK, KB, TPA, dan SPS.",
    "indikator": [
     {
+     "id": "paud",
+     "nama": "PAUD (TK, KB, TPA, SPS)",
+     "satuan": "satuan"
+    },
+    {
+     "id": "tk",
+     "nama": "TK sederajat",
+     "satuan": "sekolah"
+    },
+    {
      "id": "sd",
-     "nama": "Sekolah SD/MI",
+     "nama": "SD sederajat",
      "satuan": "sekolah"
     },
     {
      "id": "smp",
-     "nama": "Sekolah SMP/MTs",
+     "nama": "SMP sederajat",
      "satuan": "sekolah"
     },
     {
      "id": "sma",
-     "nama": "Sekolah SMA/SMK/MA",
+     "nama": "SMA sederajat",
      "satuan": "sekolah"
     },
     {
-     "id": "murid_sd",
-     "nama": "Murid SD/MI",
-     "satuan": "murid"
-    },
-    {
-     "id": "guru_sd",
-     "nama": "Guru SD/MI",
-     "satuan": "guru"
+     "id": "smk",
+     "nama": "SMK sederajat",
+     "satuan": "sekolah"
     }
-   ]
+   ],
+   "nilai": {
+    "Sawangan": {
+     "paud": 148,
+     "tk": 62,
+     "sd": 73,
+     "smp": 42,
+     "sma": 13,
+     "smk": 19
+    },
+    "Pancoran Mas": {
+     "paud": 172,
+     "tk": 86,
+     "sd": 73,
+     "smp": 49,
+     "sma": 23,
+     "smk": 20
+    },
+    "Sukmajaya": {
+     "paud": 166,
+     "tk": 83,
+     "sd": 67,
+     "smp": 32,
+     "sma": 15,
+     "smk": 12
+    },
+    "Cimanggis": {
+     "paud": 158,
+     "tk": 85,
+     "sd": 61,
+     "smp": 38,
+     "sma": 11,
+     "smk": 9
+    },
+    "Beji": {
+     "paud": 96,
+     "tk": 47,
+     "sd": 45,
+     "smp": 28,
+     "sma": 11,
+     "smk": 10
+    },
+    "Limo": {
+     "paud": 77,
+     "tk": 38,
+     "sd": 33,
+     "smp": 21,
+     "sma": 5,
+     "smk": 8
+    },
+    "Cipayung": {
+     "paud": 113,
+     "tk": 44,
+     "sd": 48,
+     "smp": 32,
+     "sma": 9,
+     "smk": 7
+    },
+    "Cilodong": {
+     "paud": 104,
+     "tk": 50,
+     "sd": 50,
+     "smp": 34,
+     "sma": 11,
+     "smk": 12
+    },
+    "Cinere": {
+     "paud": 48,
+     "tk": 25,
+     "sd": 26,
+     "smp": 15,
+     "sma": 5,
+     "smk": 7
+    },
+    "Tapos": {
+     "paud": 201,
+     "tk": 110,
+     "sd": 68,
+     "smp": 42,
+     "sma": 8,
+     "smk": 12
+    },
+    "Bojongsari": {
+     "paud": 104,
+     "tk": 37,
+     "sd": 50,
+     "smp": 34,
+     "sma": 10,
+     "smk": 10
+    }
+   }
   },
   {
    "id": "kesehatan",
    "nama": "Kesehatan",
-   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Kesehatan",
+   "sumber": "Belum tersedia",
+   "catatan": "Sumber resmi yang dicoba (Satu Data Kota Depok, Open Data Jawa Barat, Satu Data Indonesia, BPS Kota Depok) menolak akses dari server pembuat dashboard. Angka akan tampil di sini begitu diisi.",
    "indikator": [
     {
      "id": "rs",
@@ -352,47 +452,16 @@
     },
     {
      "id": "klinik",
-     "nama": "Klinik/balai pengobatan",
+     "nama": "Klinik",
      "satuan": "unit"
     },
     {
      "id": "posyandu",
      "nama": "Posyandu",
      "satuan": "unit"
-    },
-    {
-     "id": "apotek",
-     "nama": "Apotek",
-     "satuan": "unit"
     }
-   ]
-  },
-  {
-   "id": "sosial",
-   "nama": "Agama & sosial",
-   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Sosial",
-   "indikator": [
-    {
-     "id": "masjid",
-     "nama": "Masjid",
-     "satuan": "unit"
-    },
-    {
-     "id": "musala",
-     "nama": "Musala",
-     "satuan": "unit"
-    },
-    {
-     "id": "gereja",
-     "nama": "Gereja",
-     "satuan": "unit"
-    }
-   ]
+   ],
+   "nilai": {}
   }
- ],
- "data_tema": {
-  "tahun": null,
-  "catatan": "Isi angka per kecamatan: data_tema.nilai['Beji']['sd'] = 25, dst. Kosong berarti belum diisi.",
-  "nilai": {}
- }
+ ]
 }
