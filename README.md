@@ -49,7 +49,8 @@ python scripts/fetch_bps.py ambil <var_id>
 - Tren jumlah penduduk 2020–2024
 - Penduduk, kepadatan, dan luas wilayah per kecamatan (11 kecamatan)
 - Tren IPM, kemiskinan, pengangguran terbuka, dan pertumbuhan PDRB
-- Tombol tabel data; tampilan gelap/terang mengikuti pengaturan perangkat
+- Menu samping untuk memilih data yang ditampilkan di peta dan peringkat; filter kecamatan tetap di atas
+- Tombol tabel data dan tombol mode terang/gelap (bawaan: terang)
 
 ## Sumber data lain
 
