@@ -39,7 +39,7 @@ python scripts/fetch_bps.py ambil <var_id>
 
 ## Isi dashboard
 
-- **Filter kecamatan**: lewat dropdown di atas, klik peta, atau klik peringkat; semua bagian ikut berubah dan URL bisa dibagikan (mis. `index.html#sukmajaya`)
+- **Filter kecamatan**: lewat menu, chip, klik peta, atau klik peringkat; semua bagian ikut berubah dan URL bisa dibagikan (mis. `index.html#sukmajaya`)
 - Profil kecamatan: penduduk, luas, kepadatan vs rata-rata kota, daftar kelurahan
 - Pendidikan per kecamatan: jumlah PAUD, TK, SD, SMP, SMA, SMK (Kemendikdasmen); peta bisa diwarnai menurut jumlah sekolah
 
