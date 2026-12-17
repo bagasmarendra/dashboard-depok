@@ -1,43 +1,398 @@
 {
-  "meta": {
-    "sumber": "BPS Kota Depok — publikasi 'Kota Depok Dalam Angka' & tabel statistik depokkota.bps.go.id",
-    "catatan": "Angka dimasukkan manual dari publikasi BPS Kota Depok. Cocokkan dengan tabel resmi sebelum dipakai untuk keperluan resmi, atau perbarui lewat scripts/fetch_bps.py.",
-    "diperbarui": "2026-12-17"
-  },
-  "ringkasan": {
-    "luas_km2": 200.29,
-    "jumlah_kecamatan": 11,
-    "jumlah_kelurahan": 63,
-    "penduduk_sp2020": 2056335
-  },
-  "penduduk_tahunan": {
-    "satuan": "jiwa",
-    "data": [[2020, 2056335], [2021, 2085935], [2022, 2123349], [2023, 2145400], [2024, 2163635]]
-  },
-  "indikator": [
-    {"id": "ipm", "nama": "Indeks Pembangunan Manusia", "satuan": "", "arah": "naik_baik",
-     "data": [[2019, 80.82], [2020, 80.97], [2021, 81.37], [2022, 81.86], [2023, 82.38]]},
-    {"id": "miskin", "nama": "Persentase Penduduk Miskin", "satuan": "%", "arah": "turun_baik",
-     "data": [[2019, 2.07], [2020, 2.45], [2021, 2.58], [2022, 2.53], [2023, 2.38], [2024, 2.24]]},
-    {"id": "tpt", "nama": "Tingkat Pengangguran Terbuka", "satuan": "%", "arah": "turun_baik",
-     "data": [[2019, 6.11], [2020, 9.87], [2021, 9.76], [2022, 7.82], [2023, 6.20], [2024, 5.86]]},
-    {"id": "lpe", "nama": "Laju Pertumbuhan Ekonomi (PDRB ADHK)", "satuan": "%", "arah": "naik_baik",
-     "data": [[2019, 6.74], [2020, -1.92], [2021, 3.76], [2022, 5.53], [2023, 5.11]]}
-  ],
-  "kecamatan": {
-    "keterangan": "Luas wilayah dan jumlah penduduk hasil Sensus Penduduk 2020",
-    "data": [
-      {"nama": "Sawangan",     "luas_km2": 26.19, "penduduk": 177986},
-      {"nama": "Bojongsari",   "luas_km2": 19.30, "penduduk": 135587},
-      {"nama": "Pancoran Mas", "luas_km2": 18.21, "penduduk": 248640},
-      {"nama": "Cipayung",     "luas_km2": 11.45, "penduduk": 160524},
-      {"nama": "Sukmajaya",    "luas_km2": 18.04, "penduduk": 263069},
-      {"nama": "Cilodong",     "luas_km2": 16.19, "penduduk": 166397},
-      {"nama": "Cimanggis",    "luas_km2": 21.22, "penduduk": 285394},
-      {"nama": "Tapos",        "luas_km2": 32.33, "penduduk": 232617},
-      {"nama": "Beji",         "luas_km2": 14.56, "penduduk": 175416},
-      {"nama": "Limo",         "luas_km2": 12.08, "penduduk": 103815},
-      {"nama": "Cinere",       "luas_km2": 10.47, "penduduk": 107889}
+ "meta": {
+  "sumber": "BPS Kota Depok — publikasi 'Kota Depok Dalam Angka' & tabel statistik depokkota.bps.go.id",
+  "catatan": "Angka dimasukkan manual dari publikasi BPS Kota Depok. Cocokkan dengan tabel resmi sebelum dipakai untuk keperluan resmi, atau perbarui lewat scripts/fetch_bps.py.",
+  "diperbarui": "2026-12-17"
+ },
+ "ringkasan": {
+  "luas_km2": 200.29,
+  "jumlah_kecamatan": 11,
+  "jumlah_kelurahan": 63,
+  "penduduk_sp2020": 2056335
+ },
+ "penduduk_tahunan": {
+  "satuan": "jiwa",
+  "data": [
+   [
+    2020,
+    2056335
+   ],
+   [
+    2021,
+    2085935
+   ],
+   [
+    2022,
+    2123349
+   ],
+   [
+    2023,
+    2145400
+   ],
+   [
+    2024,
+    2163635
+   ]
+  ]
+ },
+ "indikator": [
+  {
+   "id": "ipm",
+   "nama": "Indeks Pembangunan Manusia",
+   "satuan": "",
+   "arah": "naik_baik",
+   "data": [
+    [
+     2019,
+     80.82
+    ],
+    [
+     2020,
+     80.97
+    ],
+    [
+     2021,
+     81.37
+    ],
+    [
+     2022,
+     81.86
+    ],
+    [
+     2023,
+     82.38
     ]
+   ]
+  },
+  {
+   "id": "miskin",
+   "nama": "Persentase Penduduk Miskin",
+   "satuan": "%",
+   "arah": "turun_baik",
+   "data": [
+    [
+     2019,
+     2.07
+    ],
+    [
+     2020,
+     2.45
+    ],
+    [
+     2021,
+     2.58
+    ],
+    [
+     2022,
+     2.53
+    ],
+    [
+     2023,
+     2.38
+    ],
+    [
+     2024,
+     2.24
+    ]
+   ]
+  },
+  {
+   "id": "tpt",
+   "nama": "Tingkat Pengangguran Terbuka",
+   "satuan": "%",
+   "arah": "turun_baik",
+   "data": [
+    [
+     2019,
+     6.11
+    ],
+    [
+     2020,
+     9.87
+    ],
+    [
+     2021,
+     9.76
+    ],
+    [
+     2022,
+     7.82
+    ],
+    [
+     2023,
+     6.2
+    ],
+    [
+     2024,
+     5.86
+    ]
+   ]
+  },
+  {
+   "id": "lpe",
+   "nama": "Laju Pertumbuhan Ekonomi (PDRB ADHK)",
+   "satuan": "%",
+   "arah": "naik_baik",
+   "data": [
+    [
+     2019,
+     6.74
+    ],
+    [
+     2020,
+     -1.92
+    ],
+    [
+     2021,
+     3.76
+    ],
+    [
+     2022,
+     5.53
+    ],
+    [
+     2023,
+     5.11
+    ]
+   ]
   }
+ ],
+ "kecamatan": {
+  "keterangan": "Luas wilayah dan jumlah penduduk hasil Sensus Penduduk 2020",
+  "data": [
+   {
+    "nama": "Sawangan",
+    "luas_km2": 26.19,
+    "penduduk": 177986,
+    "kelurahan": [
+     "Bedahan",
+     "Cinangka",
+     "Kedaung",
+     "Pasir Putih",
+     "Pengasinan",
+     "Sawangan",
+     "Sawangan Baru"
+    ]
+   },
+   {
+    "nama": "Bojongsari",
+    "luas_km2": 19.3,
+    "penduduk": 135587,
+    "kelurahan": [
+     "Bojongsari",
+     "Bojongsari Baru",
+     "Curug",
+     "Duren Mekar",
+     "Duren Seribu",
+     "Pondok Petir",
+     "Serua"
+    ]
+   },
+   {
+    "nama": "Pancoran Mas",
+    "luas_km2": 18.21,
+    "penduduk": 248640,
+    "kelurahan": [
+     "Depok",
+     "Depok Jaya",
+     "Mampang",
+     "Pancoran Mas",
+     "Rangkapan Jaya",
+     "Rangkapan Jaya Baru"
+    ]
+   },
+   {
+    "nama": "Cipayung",
+    "luas_km2": 11.45,
+    "penduduk": 160524,
+    "kelurahan": [
+     "Bojong Pondok Terong",
+     "Cipayung",
+     "Cipayung Jaya",
+     "Pondok Jaya",
+     "Ratu Jaya"
+    ]
+   },
+   {
+    "nama": "Sukmajaya",
+    "luas_km2": 18.04,
+    "penduduk": 263069,
+    "kelurahan": [
+     "Abadijaya",
+     "Bakti Jaya",
+     "Cisalak",
+     "Mekarjaya",
+     "Sukmajaya",
+     "Tirtajaya"
+    ]
+   },
+   {
+    "nama": "Cilodong",
+    "luas_km2": 16.19,
+    "penduduk": 166397,
+    "kelurahan": [
+     "Cilodong",
+     "Jatimulya",
+     "Kalibaru",
+     "Kalimulya",
+     "Sukamaju"
+    ]
+   },
+   {
+    "nama": "Cimanggis",
+    "luas_km2": 21.22,
+    "penduduk": 285394,
+    "kelurahan": [
+     "Cisalak Pasar",
+     "Curug",
+     "Harjamukti",
+     "Mekarsari",
+     "Pasir Gunung Selatan",
+     "Tugu"
+    ]
+   },
+   {
+    "nama": "Tapos",
+    "luas_km2": 32.33,
+    "penduduk": 232617,
+    "kelurahan": [
+     "Cilangkap",
+     "Cimpaeun",
+     "Jatijajar",
+     "Leuwinanggung",
+     "Sukamaju Baru",
+     "Sukatani",
+     "Tapos"
+    ]
+   },
+   {
+    "nama": "Beji",
+    "luas_km2": 14.56,
+    "penduduk": 175416,
+    "kelurahan": [
+     "Beji",
+     "Beji Timur",
+     "Kemiri Muka",
+     "Kukusan",
+     "Pondok Cina",
+     "Tanah Baru"
+    ]
+   },
+   {
+    "nama": "Limo",
+    "luas_km2": 12.08,
+    "penduduk": 103815,
+    "kelurahan": [
+     "Grogol",
+     "Krukut",
+     "Limo",
+     "Meruyung"
+    ]
+   },
+   {
+    "nama": "Cinere",
+    "luas_km2": 10.47,
+    "penduduk": 107889,
+    "kelurahan": [
+     "Cinere",
+     "Gandul",
+     "Pangkalan Jati",
+     "Pangkalan Jati Baru"
+    ]
+   }
+  ]
+ },
+ "tema_kecamatan": [
+  {
+   "id": "pendidikan",
+   "nama": "Pendidikan",
+   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Pendidikan",
+   "indikator": [
+    {
+     "id": "sd",
+     "nama": "Sekolah SD/MI",
+     "satuan": "sekolah"
+    },
+    {
+     "id": "smp",
+     "nama": "Sekolah SMP/MTs",
+     "satuan": "sekolah"
+    },
+    {
+     "id": "sma",
+     "nama": "Sekolah SMA/SMK/MA",
+     "satuan": "sekolah"
+    },
+    {
+     "id": "murid_sd",
+     "nama": "Murid SD/MI",
+     "satuan": "murid"
+    },
+    {
+     "id": "guru_sd",
+     "nama": "Guru SD/MI",
+     "satuan": "guru"
+    }
+   ]
+  },
+  {
+   "id": "kesehatan",
+   "nama": "Kesehatan",
+   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Kesehatan",
+   "indikator": [
+    {
+     "id": "rs",
+     "nama": "Rumah sakit",
+     "satuan": "unit"
+    },
+    {
+     "id": "puskesmas",
+     "nama": "Puskesmas",
+     "satuan": "unit"
+    },
+    {
+     "id": "klinik",
+     "nama": "Klinik/balai pengobatan",
+     "satuan": "unit"
+    },
+    {
+     "id": "posyandu",
+     "nama": "Posyandu",
+     "satuan": "unit"
+    },
+    {
+     "id": "apotek",
+     "nama": "Apotek",
+     "satuan": "unit"
+    }
+   ]
+  },
+  {
+   "id": "sosial",
+   "nama": "Agama & sosial",
+   "sumber": "BPS Kota Depok — 'Kecamatan ... Dalam Angka', bab Sosial",
+   "indikator": [
+    {
+     "id": "masjid",
+     "nama": "Masjid",
+     "satuan": "unit"
+    },
+    {
+     "id": "musala",
+     "nama": "Musala",
+     "satuan": "unit"
+    },
+    {
+     "id": "gereja",
+     "nama": "Gereja",
+     "satuan": "unit"
+    }
+   ]
+  }
+ ],
+ "data_tema": {
+  "tahun": null,
+  "catatan": "Isi angka per kecamatan: data_tema.nilai['Beji']['sd'] = 25, dst. Kosong berarti belum diisi.",
+  "nilai": {}
+ }
 }

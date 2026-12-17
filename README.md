@@ -23,6 +23,14 @@ Buka http://localhost:8000. Bisa juga dipublikasikan lewat **GitHub Pages**
 
 ## Memperbarui data
 
+Angka pendidikan/kesehatan/sosial per kecamatan diisi di `data/depok.json`:
+
+```json
+"data_tema": { "tahun": 2024, "nilai": { "Beji": { "sd": 30, "puskesmas": 2 } } }
+```
+
+ID indikator ada di `tema_kecamatan`. Total kota dihitung otomatis bila ke-11 kecamatan terisi.
+
 Semua angka ada di `data/depok.json`. Untuk mengambil data resmi lewat WebAPI BPS:
 
 ```bash
@@ -32,6 +40,10 @@ python scripts/fetch_bps.py ambil <var_id>
 ```
 
 ## Isi dashboard
+
+- **Filter kecamatan**: lewat menu, chip, klik peta, atau klik peringkat; semua bagian ikut berubah dan URL bisa dibagikan (mis. `index.html#sukmajaya`)
+- Profil kecamatan: penduduk, luas, kepadatan vs rata-rata kota, daftar kelurahan
+- Pendidikan, kesehatan, agama & sosial per kecamatan (diisi di `data_tema.nilai`)
 
 - Peta kecamatan yang bisa diwarnai menurut kepadatan, jumlah penduduk, atau luas
 

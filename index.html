@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Statistik Kota Depok</title>
-<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS: peta interaktif 11 kecamatan berwarna menurut kepadatan, jumlah penduduk, atau luas, ditambah tren penduduk, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi. Tampilan bersih putih dan hijau dengan angka besar, grafik garis, batang peringkat, tooltip, dan tabel data.">
+<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS dengan filter per kecamatan: peta interaktif 11 kecamatan, profil kecamatan beserta daftar kelurahan, jumlah penduduk, kepadatan, serta bagian pendidikan, kesehatan, dan sosial. Tampilan putih dan hijau dengan angka besar yang beranimasi, grafik tren IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,60 +17,75 @@
   --mist:light-dark(#eafaf2,#0d2219);
   --green:#00a862;
   --green-ink:light-dark(#007a47,#3fd18f);
-  --band-ink:#ffffff;
   --bad:light-dark(#c93434,#ff7a7a);
-  --line-c:light-dark(#0b0b10,#eef5f0);
+  --sel:light-dark(#0b0b10,#ffffff);
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
 .wrap{max-width:1240px;margin:auto;padding:0 20px}
 a{color:var(--green-ink)}
-button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,path:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 
-/* top bar */
-.top{border-bottom:1px solid var(--line)}
+/* top bar + sticky filter */
 .top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
 .brand{font-family:"Space Grotesk";font-weight:600;font-size:18px}
 .brand span{color:var(--green-ink)}
 .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .who b{color:var(--ink);font-weight:600}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:600;font-size:15px;flex:none}
+.filter{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.filter .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.filter label{font-size:14px;color:var(--muted)}
+.filter select{padding-right:36px;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2300a862' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.chips button{flex:none;font-size:14px;min-height:36px;padding:6px 12px}
+@media(max-width:700px){.chips{order:3;flex-basis:100%}}
+.reset{border:0;background:none;color:var(--green-ink);font-weight:600;font-size:14px;padding:6px 8px}
 
 /* hero */
-.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:36px 0 10px;max-width:20ch}
-.lede{color:var(--muted);max-width:62ch;margin:0 0 24px;font-size:17px}
-.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:32px 0 10px;max-width:22ch}
+.lede{color:var(--muted);max-width:64ch;margin:0 0 24px;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
-.mapbox{background:var(--mist);border-radius:20px;padding:16px;position:relative}
+.mapbox{background:var(--mist);border-radius:20px;padding:16px}
 .mapbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mapbar .lbl{font-size:14px;color:var(--muted);margin-right:4px}
-#map{width:100%;display:block;margin-top:8px;touch-action:manipulation}
-#map path{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .15s}
-#map path.sel{stroke:var(--line-c);stroke-width:2.5}
-#map text{font:600 12px Inter,sans-serif;pointer-events:none;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
+.mapbar .lbl{font-size:14px;color:var(--muted)}
+#map{width:100%;display:block;margin-top:8px}
+#map path{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .25s,fill .4s}
+#map path.dim{opacity:.35}
+#map path.sel{stroke:var(--sel);stroke-width:3}
+#map text{font:600 12px Inter,sans-serif;pointer-events:none;paint-order:stroke;stroke-width:3px;stroke-linejoin:round;transition:opacity .25s}
 .scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
 .scale i{height:10px;flex:1;max-width:240px;border-radius:5px}
-.side{display:grid;gap:20px;grid-template-rows:auto 1fr}
-.band{background:var(--green);color:var(--band-ink);border-radius:20px;padding:22px 24px}
-.band .k{font-size:15px;opacity:.9}
-.band .big{font-family:"Space Grotesk";font-size:clamp(44px,6vw,68px);line-height:1;margin:6px 0 8px;letter-spacing:-1px}
-.band .s{font-size:14px;opacity:.92}
-.detail{border:1px solid var(--line);border-radius:20px;padding:20px 22px}
-.detail h3{font-size:24px;margin:2px 0 12px}
-.detail .hint{font-size:14px;color:var(--muted);margin:0}
+.side{display:grid;gap:20px;align-content:start}
+.band{background:var(--green);color:#fff;border-radius:20px;padding:22px 24px}
+.band .k{font-size:15px;opacity:.92}
+.band .big{font-size:clamp(44px,6vw,68px);line-height:1;margin:6px 0 8px;letter-spacing:-1px}
+.band .s{font-size:14px;opacity:.95}
+.panel{border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.panel .hint{font-size:14px;color:var(--muted);margin:0 0 8px}
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dl div{border-top:2px solid var(--line);padding-top:8px}
 .dl .num{font-size:24px;display:block;line-height:1.15}
 .dl small{color:var(--muted);font-size:13px}
-.rank{font-size:14px;color:var(--muted);margin-top:12px}
+.kel{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.kel span{background:var(--mist);border-radius:999px;padding:4px 10px;font-size:13px}
+.compare{display:grid;gap:10px;margin-top:4px}
+.cmp{font-size:14px}
+.cmp .row{display:flex;justify-content:space-between;gap:8px}
+.cmp .row b{font-variant-numeric:tabular-nums}
+.cmp .track{position:relative;height:10px;background:var(--mist);border-radius:5px;margin-top:4px}
+.cmp .track i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:5px;transition:width .5s}
+.cmp .track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 
-/* figures row */
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin:40px 0 0}
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-top:40px}
 @media(max-width:800px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fig{padding:18px 18px 18px 0}
 .fig + .fig{padding-left:18px;border-left:1px solid var(--line)}
@@ -81,22 +96,38 @@ button:focus-visible,path:focus-visible{outline:3px solid var(--green);outline-o
 .chg.good{color:var(--green-ink)}.chg.bad{color:var(--bad)}
 .chg span{font-weight:400;color:var(--muted)}
 
-/* sections */
 section{margin-top:56px}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--green-ink);background:var(--mist);border-radius:999px;padding:3px 10px;margin-bottom:8px}
 .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .chart{width:100%;display:block}
 .chart text{fill:var(--muted);font:12px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .chart .lab{fill:var(--ink);font-weight:600;font-size:13px}
-.bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;padding:3px 0;border-radius:6px;cursor:pointer}
-.bar:hover,.bar.sel{background:var(--mist)}
-.bar .n{font-weight:500}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;padding:4px 6px;border-radius:8px;cursor:pointer;border:0;background:none;text-align:left;min-height:32px;color:var(--ink)}
+.bar:hover{background:var(--mist)}
+.bar.sel{background:var(--ink);color:var(--bg)}
+.bar.sel .v{color:var(--bg)}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .bar .tr{height:14px}
-.bar .tr i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}
+.bar .tr i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0;transition:width .5s}
+.bars .unit{font-size:13px;color:var(--muted);margin:6px 0 0}
+
+/* themes */
+.themes{display:grid;gap:36px}
+.theme h3{font-size:20px;margin:0 0 4px}
+.theme .src{font-size:13px;color:var(--muted);margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile .t{font-size:14px;color:var(--muted)}
+.tile .num{font-size:30px;line-height:1.15;display:block}
+.tile small{font-size:13px;color:var(--muted)}
+.tile.empty .num{color:var(--muted)}
+.empty-note{background:var(--mist);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--muted);margin-top:12px}
+.empty-note b{color:var(--ink)}
+
 .multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 32px}
 .multi h3{font-size:17px;margin:0}
 .multi p{margin:0 0 6px;font-size:13px;color:var(--muted)}
@@ -106,12 +137,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-weight:600}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+tr.hl td{background:var(--mist);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
 
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;opacity:0;transition:opacity .1s;z-index:10;max-width:240px}
 .tip b{display:block;font-size:14px}
 
-/* footer */
 footer{margin-top:72px;background:var(--mist);padding:36px 0}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
 @media(max-width:800px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -121,7 +152,9 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 .card-id span{color:var(--muted);font-size:14px}
 .notes{font-size:14px;color:var(--muted)}
 .notes p{margin:0 0 8px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -131,10 +164,17 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
   <div class="who"><div class="avatar" aria-hidden="true">BM</div><div>Disusun oleh <b>Bagas Marendra</b></div></div>
 </div></div>
 
+<nav class="filter" aria-label="Filter kecamatan"><div class="wrap">
+  <label for="selKec">Lihat</label>
+  <select id="selKec"><option value="">Seluruh Kota Depok</option></select>
+  <div class="chips" id="chips"></div>
+  <button class="reset" id="reset" hidden>Kembali ke seluruh kota</button>
+</div></nav>
+
 <main class="wrap">
   <div class="hero">
-    <h1 id="headline">Lebih dari 2,1 juta warga Depok tinggal di wilayah seluas 200 km²</h1>
-    <p class="lede">Kecamatan di tengah kota (Sukmajaya, Cipayung, Pancoran Mas) paling padat, sementara Sawangan, Bojongsari, dan Tapos di pinggiran masih lebih lega. Arahkan kursor atau ketuk kecamatan di peta untuk melihat angkanya.</p>
+    <h1 id="headline">Memuat data…</h1>
+    <p class="lede" id="lede"></p>
   </div>
 
   <div class="stage">
@@ -145,42 +185,42 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
         <button data-m="penduduk" aria-pressed="false">Penduduk</button>
         <button data-m="luas_km2" aria-pressed="false">Luas</button>
       </div>
-      <svg id="map" role="img" aria-label="Peta 11 kecamatan Kota Depok"></svg>
+      <svg id="map" role="img" aria-label="Peta 11 kecamatan Kota Depok. Klik kecamatan untuk memfilter."></svg>
       <div class="scale"><span id="smin"></span><i id="sbar"></i><span id="smax"></span></div>
     </div>
     <div class="side">
       <div class="band">
-        <div class="k" id="popK">Penduduk Kota Depok</div>
-        <div class="big num" id="popBig">–</div>
-        <div class="s" id="popS"></div>
+        <div class="k" id="bandK"></div>
+        <div class="big num" id="bandBig">–</div>
+        <div class="s" id="bandS"></div>
       </div>
-      <div class="detail" id="detail">
-        <p class="hint">Kecamatan terpilih</p>
-        <h3 id="dName">–</h3>
-        <div class="dl">
-          <div><span class="num" id="dPop">–</span><small>penduduk (SP2020)</small></div>
-          <div><span class="num" id="dLuas">–</span><small>luas km²</small></div>
-          <div><span class="num" id="dDens">–</span><small>jiwa per km²</small></div>
-        </div>
-        <div class="rank" id="dRank"></div>
-      </div>
+      <div class="panel" id="panel"></div>
     </div>
   </div>
 
   <div class="figs" id="figs"></div>
 
-  <section>
-    <h2>Penduduk terus bertambah 1–2% per tahun</h2>
-    <p class="sub">Jumlah penduduk 2020 berasal dari Sensus Penduduk; tahun berikutnya hasil proyeksi BPS. Di kanan, peringkat kecamatan menurut ukuran yang dipilih di peta.</p>
+  <section id="penduduk">
+    <span class="tag" id="tagPop"></span>
+    <h2 id="hPop"></h2>
+    <p class="sub" id="subPop"></p>
     <div class="two">
       <div><svg class="chart" id="chPop" height="280"></svg><div class="tablewrap" id="tbPop"></div></div>
       <div><div class="bars" id="bars"></div><div class="tablewrap" id="tbKec"></div></div>
     </div>
   </section>
 
-  <section>
+  <section id="layanan">
+    <span class="tag" id="tagTema"></span>
+    <h2>Pendidikan, kesehatan, dan fasilitas sosial</h2>
+    <p class="sub" id="subTema"></p>
+    <div class="themes" id="themes"></div>
+  </section>
+
+  <section id="kesejahteraan">
+    <span class="tag">Tingkat kota</span>
     <h2>Kesejahteraan membaik setelah pandemi</h2>
-    <p class="sub">Pengangguran dan kemiskinan sempat naik pada 2020–2021, lalu turun lagi; ekonomi kembali tumbuh di atas 5%.</p>
+    <p class="sub">Pengangguran dan kemiskinan sempat naik pada 2020–2021, lalu turun lagi; ekonomi kembali tumbuh di atas 5%. BPS menerbitkan indikator ini untuk tingkat kota, bukan per kecamatan.</p>
     <div class="multi" id="multi"></div>
   </section>
 
@@ -205,25 +245,34 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 <script>
 {
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v, d=0) => Number(v).toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
 const tip = $('#tip');
 const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = (e.clientX + 16 + w > innerWidth ? e.clientX - w - 12 : e.clientX + 16) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; };
 const hideTip = () => tip.style.opacity = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* sequential green ramp, light -> dark */
+/* animated numbers */
+function tween(node, to, format){
+  const from = +node.dataset.v || 0; node.dataset.v = to;
+  if (reduce || from === to){ node.textContent = format(to); return; }
+  const t0 = performance.now(), dur = 600;
+  const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - (1-p)**3; node.textContent = format(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
 const RAMP = ['#c9f0da','#93e0b6','#55c98d','#1faf6c','#008a50','#006a3d','#004a2b'];
 const ramp = t => RAMP[Math.max(0, Math.min(RAMP.length-1, Math.floor(t * RAMP.length)))];
-const labInk = t => t > 0.55 ? '#ffffff' : '#0b0b10';
-
 const METRIC = {
   dens:     {nama:'Kepadatan', unit:'jiwa/km²', dec:0},
   penduduk: {nama:'Penduduk',  unit:'jiwa',     dec:0},
   luas_km2: {nama:'Luas',      unit:'km²',      dec:2},
 };
-let D, G, KEC, metric = 'dens', selected = null;
+let D, G, KEC, CITY, metric = 'dens', kec = null; // kec = selected kecamatan name or null
 
 function niceTicks(min, max, n=4){
   const step0 = (max - min || 1) / n, mag = 10 ** Math.floor(Math.log10(step0));
@@ -231,76 +280,159 @@ function niceTicks(min, max, n=4){
   const t = []; for (let v = Math.floor(min/step)*step; v <= Math.ceil(max/step)*step + 1e-9; v += step) t.push(+v.toFixed(10));
   return t;
 }
+const rankOf = (name, key) => [...KEC].sort((a,b) => b[key] - a[key]).findIndex(k => k.nama === name) + 1;
+
+/* ---------- state & routing ---------- */
+function setKec(name, push = true){
+  kec = name && KEC.some(k => k.nama === name) ? name : null;
+  const h = kec ? '#' + slug(kec) : '';
+  if (push && location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
+  render();
+}
+function fromHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const k = KEC.find(k => slug(k.nama) === h);
+  setKec(k ? k.nama : null, false);
+}
 
 /* ---------- map ---------- */
 function drawMap(){
   const svg = $('#map'); svg.innerHTML = '';
   const W = svg.clientWidth || 600;
-  const rings = G.features.flatMap(f => f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat());
-  const pts = rings.flat();
+  const pts = G.features.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat(2));
   const lon0 = Math.min(...pts.map(p=>p[0])), lon1 = Math.max(...pts.map(p=>p[0]));
   const lat0 = Math.min(...pts.map(p=>p[1])), lat1 = Math.max(...pts.map(p=>p[1]));
-  const kx = Math.cos((lat0+lat1)/2 * Math.PI/180);
-  const pad = 8, s = (W - 2*pad) / ((lon1-lon0) * kx);
+  const kx = Math.cos((lat0+lat1)/2 * Math.PI/180), pad = 8, s = (W - 2*pad) / ((lon1-lon0) * kx);
   const H = Math.round((lat1-lat0) * s + 2*pad);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
   const P = ([x,y]) => [pad + (x-lon0)*kx*s, pad + (lat1-y)*s];
   const vals = KEC.map(k => k[metric]), vmin = Math.min(...vals), vmax = Math.max(...vals);
-  const tOf = v => (v - vmin) / (vmax - vmin || 1);
-  const labels = [];
+  const gP = el('g', {}, svg), gT = el('g', {}, svg);
   G.features.forEach(f => {
-    const k = KEC.find(k => k.nama.toLowerCase() === f.properties.nama.toLowerCase());
-    if (!k) return;
+    const k = KEC.find(k => k.nama.toLowerCase() === f.properties.nama.toLowerCase()); if (!k) return;
     const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
     const d = polys.map(poly => poly.map(r => 'M' + r.map(p => P(p).map(n=>n.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
-    const t = tOf(k[metric]);
-    const path = el('path', {d, fill: ramp(t), tabindex: 0, 'aria-label': `${k.nama}: ${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}`}, svg);
-    if (selected === k.nama) path.classList.add('sel');
-    path.addEventListener('mousemove', e => showTip(e, `<b>${esc(k.nama)}</b>${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}`));
-    path.addEventListener('mouseenter', () => select(k.nama, false));
+    const t = (k[metric] - vmin) / (vmax - vmin || 1);
+    const path = el('path', {d, fill: ramp(t), tabindex: 0, role:'button', 'data-k': k.nama, 'aria-label': `${k.nama}: ${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}`}, gP);
+    path.addEventListener('mousemove', e => showTip(e, `<b>${esc(k.nama)}</b>${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}<br><span style="opacity:.75">Klik untuk ${kec===k.nama?'kembali ke kota':'lihat profil'}</span>`));
     path.addEventListener('mouseleave', hideTip);
-    path.addEventListener('click', () => select(k.nama));
-    path.addEventListener('focus', () => select(k.nama));
-    // label at area-weighted centroid of largest ring
+    path.addEventListener('click', () => { hideTip(); setKec(kec === k.nama ? null : k.nama); });
+    path.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setKec(kec === k.nama ? null : k.nama); } });
     const ring = polys.map(p => p[0]).sort((a,b) => b.length - a.length)[0].map(P);
     let A=0, cx=0, cy=0;
     for (let i=0, j=ring.length-1; i<ring.length; j=i++){ const c = ring[j][0]*ring[i][1] - ring[i][0]*ring[j][1]; A+=c; cx+=(ring[j][0]+ring[i][0])*c; cy+=(ring[j][1]+ring[i][1])*c; }
-    labels.push({x:cx/(3*A), y:cy/(3*A), nama:k.nama, t});
-  });
-  const small = W < 480;
-  labels.forEach(l => {
-    const tx = el('text', {x:l.x, y:l.y+4, 'text-anchor':'middle', fill: labInk(l.t), stroke: l.t > 0.55 ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.55)'}, svg);
-    tx.textContent = small ? l.nama.split(' ')[0] : l.nama;
-    if (small) tx.style.fontSize = '11px';
+    const tx = el('text', {x:cx/(3*A), y:cy/(3*A)+4, 'text-anchor':'middle', 'data-k':k.nama, fill: t > .55 ? '#fff' : '#0b0b10', stroke: t > .55 ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.55)'}, gT);
+    tx.textContent = W < 480 ? k.nama.split(' ')[0] : k.nama;
+    if (W < 480) tx.style.fontSize = '11px';
   });
   $('#sbar').style.background = `linear-gradient(90deg, ${RAMP.join(',')})`;
   $('#smin').textContent = fmt(vmin, METRIC[metric].dec);
   $('#smax').textContent = fmt(vmax, METRIC[metric].dec) + ' ' + METRIC[metric].unit;
+  styleMap();
+}
+function styleMap(){
+  $$('#map path').forEach(p => { p.classList.toggle('sel', p.dataset.k === kec); p.classList.toggle('dim', !!kec && p.dataset.k !== kec); });
+  $$('#map text').forEach(t => t.style.opacity = !kec || t.dataset.k === kec ? 1 : .5);
+  const s = $('#map path.sel'); if (s) s.parentNode.appendChild(s);
 }
 
-function select(nama, redraw = true){
-  selected = nama;
-  const k = KEC.find(k => k.nama === nama);
-  $('#dName').textContent = k.nama;
-  $('#dPop').textContent = fmt(k.penduduk);
-  $('#dLuas').textContent = fmt(k.luas_km2, 2);
-  $('#dDens').textContent = fmt(k.dens);
-  const order = [...KEC].sort((a,b) => b[metric] - a[metric]);
-  const r = order.findIndex(x => x.nama === nama) + 1;
-  $('#dRank').textContent = `Peringkat ${r} dari ${KEC.length} kecamatan menurut ${METRIC[metric].nama.toLowerCase()}.`;
-  document.querySelectorAll('#map path').forEach(p => p.classList.toggle('sel', p.getAttribute('aria-label').startsWith(nama + ':')));
-  document.querySelectorAll('.bar').forEach(b => b.classList.toggle('sel', b.dataset.k === nama));
+/* ---------- hero, band, panel ---------- */
+function renderHero(){
+  const pop = D.penduduk_tahunan.data, last = pop.at(-1), prev = pop.at(-2);
+  if (!kec){
+    $('#headline').textContent = 'Lebih dari 2,1 juta warga Depok tinggal di wilayah seluas 200 km²';
+    $('#lede').textContent = 'Kecamatan di tengah kota (Sukmajaya, Cipayung, Pancoran Mas) paling padat, sementara Sawangan, Bojongsari, dan Tapos di pinggiran masih lebih lega. Pilih kecamatan di peta atau di menu atas untuk melihat profilnya.';
+    $('#bandK').textContent = `Penduduk Kota Depok, ${last[0]}`;
+    tween($('#bandBig'), last[1]/1e6, v => fmt(v, 2) + ' juta');
+    $('#bandS').textContent = `+${fmt((last[1]/prev[1]-1)*100, 2)}% dari ${prev[0]} · ${fmt(last[1]/D.ringkasan.luas_km2)} jiwa per km² · ${D.ringkasan.jumlah_kecamatan} kecamatan, ${D.ringkasan.jumlah_kelurahan} kelurahan`;
+    $('#panel').innerHTML = `<p class="hint">Kecamatan terpadat</p>` + [...KEC].sort((a,b)=>b.dens-a.dens).slice(0,3).map((k,i) =>
+      `<div class="cmp"><div class="row"><span>${i+1}. ${esc(k.nama)}</span><b>${fmt(k.dens)} jiwa/km²</b></div></div>`).join('<div style="height:10px"></div>')
+      + `<p class="hint" style="margin-top:16px">Pilih salah satu kecamatan untuk melihat kelurahan, perbandingan dengan rata-rata kota, dan data layanannya.</p>`;
+    return;
+  }
+  const k = KEC.find(x => x.nama === kec), rD = rankOf(kec, 'dens'), rP = rankOf(kec, 'penduduk'), rL = rankOf(kec, 'luas_km2');
+  const share = k.penduduk / CITY.penduduk * 100, vsAvg = (k.dens / CITY.dens - 1) * 100;
+  const head = rD === 1 ? `${k.nama}, kecamatan terpadat di Depok`
+    : rD === KEC.length ? `${k.nama}, kecamatan paling lega di Depok`
+    : rL === 1 ? `${k.nama}, kecamatan terluas di Depok`
+    : rP === 1 ? `${k.nama}, kecamatan dengan penduduk terbanyak`
+    : `${k.nama}: ${vsAvg >= 0 ? 'lebih padat' : 'lebih lega'} dari rata-rata kota`;
+  $('#headline').textContent = head;
+  $('#lede').textContent = `${k.nama} dihuni ${fmt(k.penduduk)} jiwa (SP2020), atau ${fmt(share,1)}% penduduk Depok, di lahan ${fmt(k.luas_km2,2)} km² yang terbagi menjadi ${k.kelurahan.length} kelurahan. Kepadatannya ${fmt(Math.abs(vsAvg),0)}% ${vsAvg >= 0 ? 'di atas' : 'di bawah'} rata-rata kota.`;
+  $('#bandK').textContent = `Penduduk Kecamatan ${k.nama}, SP2020`;
+  tween($('#bandBig'), k.penduduk, v => fmt(Math.round(v)));
+  $('#bandS').textContent = `${fmt(share,1)}% penduduk kota · peringkat ${rP} dari ${KEC.length} kecamatan`;
+  const maxD = Math.max(...KEC.map(x=>x.dens)), maxL = Math.max(...KEC.map(x=>x.luas_km2)), avgL = CITY.luas / KEC.length;
+  $('#panel').innerHTML = `
+    <div class="dl">
+      <div><span class="num" id="pP"></span><small>penduduk</small></div>
+      <div><span class="num" id="pL"></span><small>luas km²</small></div>
+      <div><span class="num" id="pD"></span><small>jiwa per km²</small></div>
+    </div>
+    <div class="compare" style="margin-top:18px">
+      <div class="cmp"><div class="row"><span>Kepadatan vs rata-rata kota</span><b>${fmt(k.dens)} / ${fmt(CITY.dens)}</b></div><div class="track"><i style="width:${k.dens/maxD*100}%"></i><u style="left:${CITY.dens/maxD*100}%"></u></div></div>
+      <div class="cmp"><div class="row"><span>Luas vs rata-rata kecamatan</span><b>${fmt(k.luas_km2,2)} / ${fmt(avgL,2)} km²</b></div><div class="track"><i style="width:${k.luas_km2/maxL*100}%"></i><u style="left:${avgL/maxL*100}%"></u></div></div>
+    </div>
+    <p class="hint" style="margin:16px 0 0">${k.kelurahan.length} kelurahan</p>
+    <div class="kel">${k.kelurahan.map(n => `<span>${esc(n)}</span>`).join('')}</div>`;
+  ['pP','pL','pD'].forEach(id => $('#'+id).dataset.v = 0);
+  tween($('#pP'), k.penduduk, v => fmt(Math.round(v)));
+  tween($('#pL'), k.luas_km2, v => fmt(v, 2));
+  tween($('#pD'), k.dens, v => fmt(Math.round(v)));
+  $('#panel').classList.remove('fade'); void $('#panel').offsetWidth; $('#panel').classList.add('fade');
 }
 
-/* ---------- ranking bars (HTML) ---------- */
-function drawBars(){
+/* ---------- city figures ---------- */
+function renderFigs(){
+  $('#figs').innerHTML = D.indikator.map(ind => {
+    const a = ind.data.at(-1), b = ind.data.at(-2), d = a[1]-b[1], good = ind.arah === 'naik_baik' ? d > 0 : d < 0;
+    return `<div class="fig"><div class="t">${esc(ind.nama)} ${a[0]} · kota</div><span class="num">${fmt(a[1],2)}${esc(ind.satuan)}</span><div class="chg ${good?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),2)} ${good?'membaik':'melambat'} <span>dari ${b[0]}</span></div></div>`;
+  }).join('');
+}
+
+/* ---------- ranking bars ---------- */
+function renderBars(){
   const order = [...KEC].sort((a,b) => b[metric] - a[metric]), max = order[0][metric];
-  $('#bars').innerHTML = order.map(k => `<div class="bar${k.nama===selected?' sel':''}" data-k="${esc(k.nama)}"><span class="n">${esc(k.nama)}</span><span class="tr"><i style="width:${(k[metric]/max*100).toFixed(1)}%"></i></span><span class="v">${fmt(k[metric], METRIC[metric].dec)}</span></div>`).join('')
-    + `<p class="sub" style="margin:8px 0 0;font-size:13px">${METRIC[metric].nama} (${METRIC[metric].unit})</p>`;
-  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => select(b.dataset.k)));
+  $('#bars').innerHTML = order.map(k => `<button class="bar${k.nama===kec?' sel':''}" data-k="${esc(k.nama)}" aria-pressed="${k.nama===kec}"><span class="n">${esc(k.nama)}</span><span class="tr"><i style="width:${(k[metric]/max*100).toFixed(1)}%"></i></span><span class="v">${fmt(k[metric], METRIC[metric].dec)}</span></button>`).join('')
+    + `<p class="unit">${METRIC[metric].nama} (${METRIC[metric].unit}) · klik nama untuk memfilter</p>`;
+  $$('.bar').forEach(b => b.addEventListener('click', () => setKec(kec === b.dataset.k ? null : b.dataset.k)));
+  $('#tagPop').textContent = kec ? `Kecamatan ${kec}` : 'Seluruh kota';
+  if (kec){
+    const k = KEC.find(x => x.nama === kec);
+    $('#hPop').textContent = `${kec} di antara 11 kecamatan`;
+    $('#subPop').textContent = `Grafik kiri menunjukkan tren penduduk kota sebagai konteks; BPS merilis angka kecamatan dari Sensus Penduduk 2020. ${kec} berada di peringkat ${rankOf(kec, metric)} menurut ${METRIC[metric].nama.toLowerCase()}.`;
+  } else {
+    $('#hPop').textContent = 'Penduduk terus bertambah 1–2% per tahun';
+    $('#subPop').textContent = 'Jumlah penduduk 2020 berasal dari Sensus Penduduk; tahun berikutnya hasil proyeksi BPS. Di kanan, peringkat kecamatan menurut ukuran yang dipilih di peta.';
+  }
+  $$('#tbKec tr').forEach(r => r.classList.toggle('hl', r.cells[0]?.textContent === kec));
 }
 
-/* ---------- line chart drawn at its width ---------- */
+/* ---------- themes: pendidikan, kesehatan, sosial ---------- */
+function renderThemes(){
+  const T = D.data_tema, nilai = T.nilai || {};
+  const valFor = (id) => {
+    if (kec) return nilai[kec]?.[id];
+    const xs = KEC.map(k => nilai[k.nama]?.[id]);
+    return xs.every(v => typeof v === 'number') ? xs.reduce((a,b)=>a+b, 0) : undefined;
+  };
+  let filled = 0, total = 0;
+  $('#themes').innerHTML = D.tema_kecamatan.map(th => `
+    <div class="theme fade">
+      <h3>${esc(th.nama)}</h3>
+      <p class="src">${esc(th.sumber.replace('...', kec || 'per kecamatan'))}${T.tahun ? ', ' + esc(T.tahun) : ''}</p>
+      ${th.indikator.every(ind => typeof valFor(ind.id) !== 'number') ? (total += th.indikator.length, `<div class="kel">${th.indikator.map(ind => `<span>${esc(ind.nama)}: belum diisi</span>`).join('')}</div>`) : `<div class="tiles">${th.indikator.map(ind => {
+        const v = valFor(ind.id); total++; if (typeof v === 'number') filled++;
+        const per = typeof v === 'number' && kec ? ` · ${fmt(v / KEC.find(x=>x.nama===kec).penduduk * 1e4, 1)} per 10.000 jiwa` : '';
+        return `<div class="tile${typeof v === 'number' ? '' : ' empty'}"><div class="t">${esc(ind.nama)}</div><span class="num">${typeof v === 'number' ? fmt(v) : '—'}</span><small>${typeof v === 'number' ? esc(ind.satuan) + per : 'belum diisi'}</small></div>`;
+      }).join('')}</div>`}
+    </div>`).join('') + (filled < total ? `
+    <div class="empty-note"><b>Angka pendidikan, kesehatan, dan sosial belum diisi.</b> Datanya ada di publikasi BPS <i>Kecamatan ${esc(kec || '…')} Dalam Angka</i>, tetapi situs BPS tidak bisa diakses otomatis saat dashboard ini dibuat. Angka akan muncul di sini begitu diisi di <code>data/depok.json</code> (bagian <code>data_tema.nilai</code>).</div>` : '');
+  $('#tagTema').textContent = kec ? `Kecamatan ${kec}` : 'Seluruh kota';
+  $('#subTema').textContent = kec ? `Fasilitas di Kecamatan ${kec}, dengan rasio per 10.000 penduduk bila datanya tersedia.` : 'Jumlah fasilitas di seluruh kota, hasil penjumlahan 11 kecamatan. Pilih kecamatan untuk melihat rinciannya.';
+}
+
+/* ---------- line chart ---------- */
 function lineChart(svg, data, {unit='', dec=2, fy, zero=false}){
   svg.innerHTML = '';
   const W = svg.clientWidth || 400, H = +svg.getAttribute('height'), m = {t:22, r:22, b:26, l:56};
@@ -314,7 +446,8 @@ function lineChart(svg, data, {unit='', dec=2, fy, zero=false}){
   ticks.forEach(t => { el('line', {x1:m.l, x2:W-m.r, y1:Y(t), y2:Y(t), stroke: zero && t===0 ? 'var(--muted)' : 'var(--line)'}, svg); el('text', {x:m.l-8, y:Y(t)+4, 'text-anchor':'end'}, svg).textContent = f(t); });
   xs.forEach((x,i) => el('text', {x:X(i), y:H-6, 'text-anchor':'middle'}, svg).textContent = x);
   el('path', {d:`M${X(0)},${Y(ys[0])}` + ys.map((v,i)=>`L${X(i)},${Y(v)}`).join('') + `L${X(ys.length-1)},${Y(y0)}L${X(0)},${Y(y0)}Z`, fill:'var(--green)', opacity:.12}, svg);
-  el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:'var(--green)', 'stroke-width':2.5, 'stroke-linejoin':'round'}, svg);
+  const line = el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:'var(--green)', 'stroke-width':2.5, 'stroke-linejoin':'round'}, svg);
+  if (!reduce){ const L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = L; line.getBoundingClientRect(); line.style.transition = 'stroke-dashoffset .9s ease'; line.style.strokeDashoffset = 0; }
   ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:'var(--green)', stroke:'var(--bg)', 'stroke-width':2}, svg));
   const li = ys.length-1;
   el('text', {x:X(li), y:Y(ys[li])-12, 'text-anchor':'end', class:'lab'}, svg).textContent = fmt(ys[li], dec) + unit;
@@ -328,48 +461,51 @@ function lineChart(svg, data, {unit='', dec=2, fy, zero=false}){
   });
   hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
 }
-
-function table(target, head, rows){
-  $(target).innerHTML = `<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-}
-
+const table = (target, head, rows) => $(target).innerHTML = `<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 function drawCharts(){
   lineChart($('#chPop'), D.penduduk_tahunan.data, {dec:0, fy: v => fmt(v/1e6, 2) + ' jt'});
   D.indikator.forEach(ind => lineChart($('#ch-'+ind.id), ind.data, {unit:ind.satuan, dec:2, zero: ind.data.some(d=>d[1]<0)}));
 }
 
+/* ---------- render all ---------- */
+function render(){
+  $('#selKec').value = kec || '';
+  $('#reset').hidden = !kec;
+  $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (kec || '')));
+  const c = $(`#chips button[data-k="${CSS.escape(kec || '')}"]`); if (c) c.scrollIntoView({block:'nearest', inline:'nearest'});
+  styleMap(); renderHero(); renderBars(); renderThemes();
+}
+
 function init(){
   KEC = D.kecamatan.data.map(k => ({...k, dens: k.penduduk / k.luas_km2}));
-  const pop = D.penduduk_tahunan.data, last = pop.at(-1), prev = pop.at(-2);
-  $('#popK').textContent = `Penduduk Kota Depok, ${last[0]}`;
-  $('#popBig').textContent = fmt(last[1]/1e6, 2) + ' juta';
-  $('#popS').textContent = `+${fmt((last[1]/prev[1]-1)*100, 2)}% dari ${prev[0]} · ${fmt(last[1]/D.ringkasan.luas_km2)} jiwa per km² · ${D.ringkasan.jumlah_kecamatan} kecamatan, ${D.ringkasan.jumlah_kelurahan} kelurahan`;
-
-  $('#figs').innerHTML = D.indikator.map(ind => {
-    const a = ind.data.at(-1), b = ind.data.at(-2), d = a[1]-b[1];
-    const good = ind.arah === 'naik_baik' ? d > 0 : d < 0;
-    return `<div class="fig"><div class="t">${esc(ind.nama)} ${a[0]}</div><span class="num">${fmt(a[1],2)}${esc(ind.satuan)}</span><div class="chg ${good?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),2)} ${good?'membaik':'melambat'} <span>dari ${b[0]}</span></div></div>`;
-  }).join('');
+  const pTot = KEC.reduce((a,k)=>a+k.penduduk, 0), lTot = KEC.reduce((a,k)=>a+k.luas_km2, 0);
+  CITY = {penduduk: pTot, luas: lTot, dens: pTot / lTot};
+  const names = [...KEC].map(k=>k.nama).sort((a,b)=>a.localeCompare(b));
+  $('#selKec').insertAdjacentHTML('beforeend', names.map(n => `<option value="${esc(n)}">Kecamatan ${esc(n)}</option>`).join(''));
+  $('#chips').innerHTML = `<button data-k="" aria-pressed="true">Semua</button>` + names.map(n => `<button data-k="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
+  $$('#chips button').forEach(b => b.addEventListener('click', () => setKec(b.dataset.k || null)));
+  $('#selKec').addEventListener('change', e => setKec(e.target.value || null));
+  $('#reset').addEventListener('click', () => setKec(null));
 
   $('#multi').innerHTML = D.indikator.map(ind => `<div><h3>${esc(ind.nama)}</h3><p>${ind.satuan ? esc(ind.satuan) : 'Indeks'} · ${ind.arah==='naik_baik'?'makin tinggi makin baik':'makin rendah makin baik'}</p><svg class="chart" id="ch-${ind.id}" height="190"></svg><div class="tablewrap" id="tb-${ind.id}"></div></div>`).join('');
   D.indikator.forEach(ind => table('#tb-'+ind.id, ['Tahun', ind.nama], ind.data.map(d => [d[0], fmt(d[1],2)+ind.satuan])));
-  table('#tbPop', ['Tahun','Penduduk (jiwa)'], pop.map(d => [d[0], fmt(d[1])]));
-  table('#tbKec', ['Kecamatan','Luas (km²)','Penduduk','Kepadatan'], [...KEC].sort((a,b)=>a.nama.localeCompare(b.nama)).map(k => [k.nama, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]));
+  table('#tbPop', ['Tahun','Penduduk (jiwa)'], D.penduduk_tahunan.data.map(d => [d[0], fmt(d[1])]));
+  table('#tbKec', ['Kecamatan','Kelurahan','Luas (km²)','Penduduk','Kepadatan'], names.map(n => { const k = KEC.find(x=>x.nama===n); return [n, k.kelurahan.length, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]; }));
 
   $('#srcNote').innerHTML = `<b>Sumber data:</b> ${esc(D.meta.sumber)}. Diperbarui ${esc(D.meta.diperbarui)}.`;
   $('#dataNote').textContent = D.meta.catatan;
   $('#mapNote').textContent = 'Peta: ' + (G.properties?.sumber || 'batas kecamatan Kemendagri 2020') + '.';
 
-  selected = [...KEC].sort((a,b)=>b.dens-a.dens)[0].nama;
-  drawMap(); drawBars(); drawCharts(); select(selected);
+  renderFigs(); drawMap(); drawCharts(); fromHash();
+  addEventListener('hashchange', fromHash);
 
-  document.querySelectorAll('.mapbar button').forEach(b => b.addEventListener('click', () => {
+  $$('.mapbar button').forEach(b => b.addEventListener('click', () => {
     metric = b.dataset.m;
-    document.querySelectorAll('.mapbar button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    drawMap(); drawBars(); select(selected);
+    $$('.mapbar button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawMap(); renderBars(); renderHero();
   }));
   let lastW = innerWidth;
-  const ro = new ResizeObserver(() => { if (innerWidth === lastW) return; lastW = innerWidth; drawMap(); drawCharts(); select(selected); });
+  const ro = new ResizeObserver(() => { if (innerWidth === lastW) return; lastW = innerWidth; drawMap(); drawCharts(); });
   ro.observe(document.body);
 }
 
@@ -381,7 +517,7 @@ $('#btnTables').addEventListener('click', e => {
 
 Promise.all([fetch('data/depok.json').then(r=>r.json()), fetch('data/depok-kecamatan.geojson').then(r=>r.json())])
   .then(([d, g]) => { D = d; G = g; init(); })
-  .catch(err => { $('#headline').textContent = 'Data gagal dimuat'; document.querySelector('.lede').textContent = 'Buka halaman ini lewat server web (GitHub Pages atau "python -m http.server"), bukan langsung dari file.'; console.error(err); });
+  .catch(err => { $('#headline').textContent = 'Data gagal dimuat'; $('#lede').textContent = 'Buka halaman ini lewat server web (GitHub Pages atau "python -m http.server"), bukan langsung dari file.'; console.error(err); });
 }
 </script>
 </body>
