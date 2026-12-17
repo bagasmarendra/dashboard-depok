@@ -3,8 +3,6 @@
 Dashboard statis (HTML + JS murni, tanpa dependensi) tentang Kota Depok: peta interaktif 11 kecamatan,
 kependudukan, kepadatan, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.
 
-Disusun oleh **Bagas Marendra** ([@bagasmarendra](https://github.com/bagasmarendra)).
-
 **Sumber data:** BPS Kota Depok ([depokkota.bps.go.id](https://depokkota.bps.go.id)),
 terutama publikasi *Kota Depok Dalam Angka*.
 
@@ -26,7 +24,7 @@ Buka http://localhost:8000. Bisa juga dipublikasikan lewat **GitHub Pages**
 Angka per kecamatan untuk tiap tema ada di `data/depok.json`, bagian `tema_kecamatan[].nilai`:
 
 ```json
-{ "id": "kesehatan", "nilai": { "Beji": { "puskesmas": 2, "posyandu": 90 } } }
+{ "id": "pendidikan", "nilai": { "Beji": { "sd": 45, "smp": 28 } } }
 ```
 
 Total kota dihitung otomatis bila ke-11 kecamatan terisi.
@@ -44,7 +42,6 @@ python scripts/fetch_bps.py ambil <var_id>
 - **Filter kecamatan**: lewat menu, chip, klik peta, atau klik peringkat; semua bagian ikut berubah dan URL bisa dibagikan (mis. `index.html#sukmajaya`)
 - Profil kecamatan: penduduk, luas, kepadatan vs rata-rata kota, daftar kelurahan
 - Pendidikan per kecamatan: jumlah PAUD, TK, SD, SMP, SMA, SMK (Kemendikdasmen); peta bisa diwarnai menurut jumlah sekolah
-- Kesehatan per kecamatan: kerangka sudah ada, angka belum tersedia
 
 - Peta kecamatan yang bisa diwarnai menurut kepadatan, jumlah penduduk, atau luas
 
@@ -57,7 +54,6 @@ python scripts/fetch_bps.py ambil <var_id>
 ## Sumber data lain
 
 - **Pendidikan**: [Kemendikdasmen, Data Referensi Pendidikan](https://referensi.data.kemendikdasmen.go.id/satpen/dikdas/026600/2), Kota Depok (kode 026600), diakses 17 Desember 2026.
-- **Kesehatan**: belum tersedia. Satu Data Kota Depok, Open Data Jawa Barat, dan Satu Data Indonesia menolak akses dari server pembuat dashboard.
 
 ## Sumber peta
 

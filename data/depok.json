@@ -433,35 +433,6 @@
      "smk": 10
     }
    }
-  },
-  {
-   "id": "kesehatan",
-   "nama": "Kesehatan",
-   "sumber": "Belum tersedia",
-   "catatan": "Sumber resmi yang dicoba (Satu Data Kota Depok, Open Data Jawa Barat, Satu Data Indonesia, BPS Kota Depok) menolak akses dari server pembuat dashboard. Angka akan tampil di sini begitu diisi.",
-   "indikator": [
-    {
-     "id": "rs",
-     "nama": "Rumah sakit",
-     "satuan": "unit"
-    },
-    {
-     "id": "puskesmas",
-     "nama": "Puskesmas",
-     "satuan": "unit"
-    },
-    {
-     "id": "klinik",
-     "nama": "Klinik",
-     "satuan": "unit"
-    },
-    {
-     "id": "posyandu",
-     "nama": "Posyandu",
-     "satuan": "unit"
-    }
-   ],
-   "nilai": {}
   }
  ]
 }

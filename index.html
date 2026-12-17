@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Statistik Kota Depok</title>
-<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS dengan filter per kecamatan: peta interaktif 11 kecamatan, profil kecamatan beserta daftar kelurahan, jumlah penduduk, kepadatan, serta jumlah sekolah per kecamatan dan bagian kesehatan. Tampilan putih dan hijau dengan angka besar yang beranimasi, grafik tren IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.">
+<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS dengan filter per kecamatan: peta interaktif 11 kecamatan, profil kecamatan beserta daftar kelurahan, jumlah penduduk, kepadatan, serta jumlah sekolah per kecamatan. Tampilan putih dan kuning bergaya dashboard kampus dengan angka besar yang beranimasi, grafik tren IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#07130d);
-  --ink:light-dark(#0b0b10,#eef5f0);
-  --muted:light-dark(#5b6160,#9fb0a7);
-  --line:light-dark(#e3e8e5,#1d3328);
-  --mist:light-dark(#eafaf2,#0d2219);
-  --green:#00a862;
-  --green-ink:light-dark(#007a47,#3fd18f);
+  --bg:light-dark(#ffffff,#14120b);
+  --ink:light-dark(#1c1c1c,#f4f1e8);
+  --muted:light-dark(#5f5f5f,#b0aa98);
+  --line:light-dark(#ececec,#2e2a1d);
+  --mist:light-dark(#fff8dc,#221d0c);
+  --accent:#ffd100;
+  --on-accent:#1c1c1c;
+  --mark:light-dark(#e6b400,#ffd100);
+  --accent-ink:light-dark(#7a5c00,#ffd84d);
   --bad:light-dark(#c93434,#ff7a7a);
   --sel:light-dark(#0b0b10,#ffffff);
 }
@@ -24,29 +26,32 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 .wrap{max-width:1240px;margin:auto;padding:0 20px}
-a{color:var(--green-ink)}
+a{color:var(--accent-ink)}
 button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 
 /* top bar + sticky filter */
-.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
-.brand{font-family:"Space Grotesk";font-weight:600;font-size:18px}
-.brand span{color:var(--green-ink)}
-.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
-.who b{color:var(--ink);font-weight:600}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:600;font-size:15px;flex:none}
+.top{background:var(--accent);color:var(--on-accent)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;line-height:1.15}
+.brand small{display:block;font-weight:500;font-size:13px;opacity:.75}
+.mark{width:40px;height:40px;border-radius:10px;background:var(--on-accent);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--on-accent);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px}
+.nav a:hover{background:rgba(0,0,0,.08)}
+@media(max-width:700px){.nav{display:none}}
 .filter{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
 .filter .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:10px}
 .filter label{font-size:14px;color:var(--muted)}
-.filter select{padding-right:36px;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2300a862' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;font-weight:600}
+.filter select{padding-right:36px;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b38f00' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;font-weight:600}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
 .chips button{flex:none;font-size:14px;min-height:36px;padding:6px 12px}
 @media(max-width:700px){.chips{order:3;flex-basis:100%}}
-.reset{border:0;background:none;color:var(--green-ink);font-weight:600;font-size:14px;padding:6px 8px}
+.reset{border:0;background:none;color:var(--accent-ink);font-weight:600;font-size:14px;padding:6px 8px}
 
 /* hero */
 .hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:32px 0 10px;max-width:22ch}
@@ -64,7 +69,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
 .scale i{height:10px;flex:1;max-width:240px;border-radius:5px}
 .side{display:grid;gap:20px;align-content:start}
-.band{background:var(--green);color:#fff;border-radius:20px;padding:22px 24px}
+.band{background:var(--accent);color:var(--on-accent);border-radius:20px;padding:22px 24px}
 .band .k{font-size:15px;opacity:.92}
 .band .big{font-size:clamp(44px,6vw,68px);line-height:1;margin:6px 0 8px;letter-spacing:-1px}
 .band .s{font-size:14px;opacity:.95}
@@ -81,7 +86,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .cmp .row{display:flex;justify-content:space-between;gap:8px}
 .cmp .row b{font-variant-numeric:tabular-nums}
 .cmp .track{position:relative;height:10px;background:var(--mist);border-radius:5px;margin-top:4px}
-.cmp .track i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:5px;transition:width .5s}
+.cmp .track i{position:absolute;inset:0 auto 0 0;background:var(--mark);border-radius:5px;transition:width .5s}
 .cmp .track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 
 /* figures */
@@ -93,13 +98,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .fig .t{font-size:14px;color:var(--muted)}
 .fig .num{font-size:clamp(30px,3.6vw,40px);line-height:1.1;display:block;margin:4px 0}
 .chg{font-size:13px;font-weight:600}
-.chg.good{color:var(--green-ink)}.chg.bad{color:var(--bad)}
+.chg.good{color:var(--accent-ink)}.chg.bad{color:var(--bad)}
 .chg span{font-weight:400;color:var(--muted)}
 
 section{margin-top:56px}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
-.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--green-ink);background:var(--mist);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--accent-ink);background:var(--mist);border-radius:999px;padding:3px 10px;margin-bottom:8px}
 .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .chart{width:100%;display:block}
@@ -112,7 +117,7 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
 .bar.sel .v{color:var(--bg)}
 .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .bar .tr{height:14px}
-.bar .tr i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0;transition:width .5s}
+.bar .tr i{display:block;height:100%;background:var(--mark);border-radius:0 4px 4px 0;transition:width .5s}
 .bars .unit{font-size:13px;color:var(--muted);margin:6px 0 0}
 
 /* themes */
@@ -143,13 +148,11 @@ tr.hl td{background:var(--mist);font-weight:600}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;opacity:0;transition:opacity .1s;z-index:10;max-width:240px}
 .tip b{display:block;font-size:14px}
 
-footer{margin-top:72px;background:var(--mist);padding:36px 0}
+footer{margin-top:72px;background:var(--mist);border-top:4px solid var(--accent);padding:36px 0}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
 @media(max-width:800px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
-.card-id{display:flex;gap:14px;align-items:center}
-.card-id .avatar{width:56px;height:56px;font-size:22px}
-.card-id b{font-family:"Space Grotesk";font-size:20px;font-weight:600;display:block}
-.card-id span{color:var(--muted);font-size:14px}
+footer h3{font-size:18px;margin:0 0 4px}
+footer .lead{color:var(--muted);font-size:14px;margin:0}
 .notes{font-size:14px;color:var(--muted)}
 .notes p{margin:0 0 8px}
 .fade{animation:fade .35s ease}
@@ -159,10 +162,12 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 </head>
 <body>
 
-<div class="top"><div class="wrap">
-  <div class="brand">Depok <span>dalam Data</span></div>
-  <div class="who"><div class="avatar" aria-hidden="true">BM</div><div>Disusun oleh <b>Bagas Marendra</b></div></div>
-</div></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true">DP</div><div>Dashboard Statistik<small>Kota Depok</small></div></div>
+  <nav class="nav" aria-label="Bagian">
+    <a href="#ringkasan">Ringkasan</a><a href="#penduduk">Kependudukan</a><a href="#layanan">Pendidikan</a><a href="#kesejahteraan">Kesejahteraan</a>
+  </nav>
+</div></header>
 
 <nav class="filter" aria-label="Filter kecamatan"><div class="wrap">
   <label for="selKec">Lihat</label>
@@ -172,7 +177,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 </div></nav>
 
 <main class="wrap">
-  <div class="hero">
+  <div class="hero" id="ringkasan">
     <h1 id="headline">Memuat data…</h1>
     <p class="lede" id="lede"></p>
   </div>
@@ -213,7 +218,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 
   <section id="layanan">
     <span class="tag" id="tagTema"></span>
-    <h2>Pendidikan dan kesehatan</h2>
+    <h2>Sekolah tersebar tidak merata antarkecamatan</h2>
     <p class="sub" id="subTema"></p>
     <div class="themes" id="themes"></div>
   </section>
@@ -230,9 +235,9 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);ga
 
 <footer>
   <div class="wrap">
-    <div class="card-id">
-      <div class="avatar" aria-hidden="true">BM</div>
-      <div><b>Bagas Marendra</b><span>Penyusun dashboard · <a href="https://github.com/bagasmarendra" target="_blank" rel="noopener">github.com/bagasmarendra</a></span></div>
+    <div>
+      <h3>Dashboard Statistik Kota Depok</h3>
+      <p class="lead">Ringkasan kependudukan, pendidikan, dan kesejahteraan Kota Depok dari sumber data resmi.</p>
     </div>
     <div class="notes">
       <p id="srcNote"></p>
@@ -266,7 +271,7 @@ function tween(node, to, format){
   requestAnimationFrame(step);
 }
 
-const RAMP = ['#c9f0da','#93e0b6','#55c98d','#1faf6c','#008a50','#006a3d','#004a2b'];
+const RAMP = ['#fff1b3','#ffe066','#ffd100','#f2b200','#d69200','#a86d00','#6b4500'];
 const ramp = t => RAMP[Math.max(0, Math.min(RAMP.length-1, Math.floor(t * RAMP.length)))];
 const METRIC = {
   dens:     {nama:'Kepadatan', unit:'jiwa/km²', dec:0},
@@ -323,7 +328,7 @@ function drawMap(){
     const ring = polys.map(p => p[0]).sort((a,b) => b.length - a.length)[0].map(P);
     let A=0, cx=0, cy=0;
     for (let i=0, j=ring.length-1; i<ring.length; j=i++){ const c = ring[j][0]*ring[i][1] - ring[i][0]*ring[j][1]; A+=c; cx+=(ring[j][0]+ring[i][0])*c; cy+=(ring[j][1]+ring[i][1])*c; }
-    const tx = el('text', {x:cx/(3*A), y:cy/(3*A)+4, 'text-anchor':'middle', 'data-k':k.nama, fill: t > .55 ? '#fff' : '#0b0b10', stroke: t > .55 ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.55)'}, gT);
+    const tx = el('text', {x:cx/(3*A), y:cy/(3*A)+4, 'text-anchor':'middle', 'data-k':k.nama, fill: t > .7 ? '#fff' : '#1c1c1c', stroke: t > .7 ? 'rgba(0,0,0,.3)' : 'rgba(255,255,255,.6)'}, gT);
     tx.textContent = W < 480 ? k.nama.split(' ')[0] : k.nama;
     if (W < 480) tx.style.fontSize = '11px';
   });
@@ -349,7 +354,7 @@ function renderHero(){
     $('#bandS').textContent = `+${fmt((last[1]/prev[1]-1)*100, 2)}% dari ${prev[0]} · ${fmt(last[1]/D.ringkasan.luas_km2)} jiwa per km² · ${D.ringkasan.jumlah_kecamatan} kecamatan, ${D.ringkasan.jumlah_kelurahan} kelurahan`;
     $('#panel').innerHTML = `<p class="hint">Kecamatan terpadat</p>` + [...KEC].sort((a,b)=>b.dens-a.dens).slice(0,3).map((k,i) =>
       `<div class="cmp"><div class="row"><span>${i+1}. ${esc(k.nama)}</span><b>${fmt(k.dens)} jiwa/km²</b></div></div>`).join('<div style="height:10px"></div>')
-      + `<p class="hint" style="margin-top:16px">Pilih salah satu kecamatan untuk melihat kelurahan, perbandingan dengan rata-rata kota, dan data layanannya.</p>`;
+      + `<p class="hint" style="margin-top:16px">Pilih salah satu kecamatan untuk melihat kelurahan, perbandingan dengan rata-rata kota, dan jumlah sekolahnya.</p>`;
     return;
   }
   const k = KEC.find(x => x.nama === kec), rD = rankOf(kec, 'dens'), rP = rankOf(kec, 'penduduk'), rL = rankOf(kec, 'luas_km2');
@@ -446,8 +451,8 @@ function renderThemes(){
   $$('#themes .num[data-to]').forEach(n => tween(n, +n.dataset.to, v => fmt(Math.round(v))));
   $('#tagTema').textContent = kec ? `Kecamatan ${kec}` : 'Seluruh kota';
   $('#subTema').textContent = kec
-    ? `Sekolah dan fasilitas di Kecamatan ${kec}, dengan porsinya terhadap kota dan rasio per 10.000 penduduk (SP2020).`
-    : 'Jumlah sekolah dan fasilitas di seluruh kota, hasil penjumlahan 11 kecamatan. Pilih kecamatan untuk melihat rinciannya.';
+    ? `Sekolah di Kecamatan ${kec}, dengan porsinya terhadap kota dan rasio per 10.000 penduduk (SP2020).`
+    : 'Jumlah sekolah di seluruh kota, hasil penjumlahan 11 kecamatan. Pancoran Mas punya sekolah SD–SMK terbanyak, Cinere paling sedikit. Pilih kecamatan untuk melihat rinciannya.';
 }
 
 /* ---------- line chart ---------- */
@@ -463,10 +468,10 @@ function lineChart(svg, data, {unit='', dec=2, fy, zero=false}){
   const f = fy || (v => fmt(v, Number.isInteger(v)?0:1));
   ticks.forEach(t => { el('line', {x1:m.l, x2:W-m.r, y1:Y(t), y2:Y(t), stroke: zero && t===0 ? 'var(--muted)' : 'var(--line)'}, svg); el('text', {x:m.l-8, y:Y(t)+4, 'text-anchor':'end'}, svg).textContent = f(t); });
   xs.forEach((x,i) => el('text', {x:X(i), y:H-6, 'text-anchor':'middle'}, svg).textContent = x);
-  el('path', {d:`M${X(0)},${Y(ys[0])}` + ys.map((v,i)=>`L${X(i)},${Y(v)}`).join('') + `L${X(ys.length-1)},${Y(y0)}L${X(0)},${Y(y0)}Z`, fill:'var(--green)', opacity:.12}, svg);
-  const line = el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:'var(--green)', 'stroke-width':2.5, 'stroke-linejoin':'round'}, svg);
+  el('path', {d:`M${X(0)},${Y(ys[0])}` + ys.map((v,i)=>`L${X(i)},${Y(v)}`).join('') + `L${X(ys.length-1)},${Y(y0)}L${X(0)},${Y(y0)}Z`, fill:'var(--accent)', opacity:.22}, svg);
+  const line = el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:'var(--mark)', 'stroke-width':2.5, 'stroke-linejoin':'round'}, svg);
   if (!reduce){ const L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = L; line.getBoundingClientRect(); line.style.transition = 'stroke-dashoffset .9s ease'; line.style.strokeDashoffset = 0; }
-  ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:'var(--green)', stroke:'var(--bg)', 'stroke-width':2}, svg));
+  ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:'var(--mark)', stroke:'var(--bg)', 'stroke-width':2}, svg));
   const li = ys.length-1;
   el('text', {x:X(li), y:Y(ys[li])-12, 'text-anchor':'end', class:'lab'}, svg).textContent = fmt(ys[li], dec) + unit;
   const cross = el('line', {y1:m.t, y2:H-m.b, stroke:'var(--muted)', 'stroke-dasharray':'3 3', opacity:0}, svg);
