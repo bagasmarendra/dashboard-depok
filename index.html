@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Statistik Kota Depok</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f6f4; --surface-1:#ffffff; --border:#e4e4e0;
+  --text-primary:#191919; --text-secondary:#666666; --grid:#ececec;
+  --series-1:#257de0; --series-2:#f47230;
+  --good:#008a17; --bad:#d03b3b; --mid:#efefef;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#111111; --surface-1:#191919; --border:#2c2c2c;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
+    --series-1:#338ced; --series-2:#e76624;
+    --good:#0aac23; --bad:#eb6263; --mid:#383838;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111111; --surface-1:#191919; --border:#2c2c2c;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
+  --series-1:#338ced; --series-2:#e76624;
+  --good:#0aac23; --bad:#eb6263; --mid:#383838;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 24px 8px;max-width:1200px;margin:auto;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;color:var(--text-secondary)}
+header .sp{flex:1}
+button{font:inherit;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--text-secondary)}
+main{max-width:1200px;margin:auto;padding:8px 24px 40px}
+.note{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--series-2);border-radius:8px;padding:10px 14px;color:var(--text-secondary);font-size:13px;margin:8px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .lbl{color:var(--text-secondary);font-size:13px}
+.kpi .val{font-size:28px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--text-secondary)}
+.delta.good{color:var(--good)} .delta.bad{color:var(--bad)}
+h2{font-size:18px;margin:28px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px}
+@media (max-width:540px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative}
+.card h3{margin:0;font-size:14px;font-weight:600}
+.card .cap{margin:2px 0 8px;font-size:12px;color:var(--text-secondary)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+svg .lab{fill:var(--text-primary);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
+  border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);opacity:0;transition:opacity .1s;z-index:10}
+.tip b{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:600;cursor:pointer;user-select:none}
+.tablewrap{display:none;margin-top:8px;overflow-x:auto}
+.showtables .tablewrap{display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+footer{max-width:1200px;margin:auto;padding:0 24px 30px;color:var(--text-secondary);font-size:12px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kota Depok dalam Angka</h1>
+    <p>Dashboard kependudukan, kesejahteraan, dan ekonomi · Sumber: BPS Kota Depok</p>
+  </div>
+  <div class="sp"></div>
+  <button id="btnTables" aria-pressed="false">Tampilkan tabel</button>
+  <button id="btnTheme">Mode gelap/terang</button>
+</header>
+<main>
+  <div class="note" id="note"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <h2>Kependudukan</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Jumlah penduduk per tahun</h3>
+      <p class="cap">Jiwa · 2020 hasil SP2020, tahun berikutnya proyeksi</p>
+      <div id="chPop"></div>
+      <div class="tablewrap" id="tbPop"></div>
+    </div>
+    <div class="card">
+      <h3>Penduduk menurut kecamatan (SP2020)</h3>
+      <p class="cap">Jiwa · diurutkan dari terbesar</p>
+      <div id="chKec"></div>
+      <div class="tablewrap" id="tbKec"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>Kepadatan penduduk per kecamatan</h3>
+      <p class="cap">Jiwa per km² · warna makin kontras = makin padat</p>
+      <div id="chDens"></div>
+    </div>
+    <div class="card">
+      <h3>Luas wilayah per kecamatan</h3>
+      <p class="cap">km² · total ±200 km²</p>
+      <div id="chLuas"></div>
+    </div>
+  </div>
+
+  <h2>Kesejahteraan &amp; ekonomi</h2>
+  <div class="grid" id="indikator"></div>
+</main>
+<footer id="foot"></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (v, d=0) => v.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1; moveTip(e); }
+function moveTip(e){
+  const w = tip.offsetWidth, x = e.clientX + 14 + w > innerWidth ? e.clientX - w - 14 : e.clientX + 14;
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+}
+function hideTip(){ tip.style.opacity = 0; }
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs={}, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function niceTicks(min, max, n=4){
+  const span = max - min || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1,2,2.5,5,10].map(m=>m*mag).find(s => s >= step0);
+  const lo = Math.floor(min/step)*step, hi = Math.ceil(max/step)*step, t=[];
+  for (let v=lo; v<=hi+1e-9; v+=step) t.push(+v.toFixed(10));
+  return t;
+}
+function table(target, head, rows){
+  const t = document.createElement('table');
+  t.innerHTML = '<thead><tr>' + head.map(h=>`<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map(c=>`<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $(target).appendChild(t);
+}
+
+/* Line chart: one series, one axis, crosshair + tooltip */
+function lineChart(target, data, {unit='', dec=2, color='var(--series-1)', zeroLine=false, h=180, w=420, fmtY}={}){
+  const W = w, H = h, m = {t:16, r:16, b:24, l:40};
+  const xs = data.map(d=>d[0]), ys = data.map(d=>d[1]);
+  let yMin = Math.min(...ys), yMax = Math.max(...ys);
+  if (zeroLine){ yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
+  const pad = (yMax - yMin) * 0.15 || 1;
+  const ticks = niceTicks(yMin - pad, yMax + pad);
+  const y0 = ticks[0], y1 = ticks[ticks.length-1];
+  const X = i => m.l + (W - m.l - m.r) * (xs.length === 1 ? .5 : i/(xs.length-1));
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - y0)/(y1 - y0));
+  const fy = fmtY || (v => fmt(v, Number.isInteger(v)?0:1));
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img'});
+  ticks.forEach(t => {
+    el('line', {x1:m.l, x2:W-m.r, y1:Y(t), y2:Y(t), stroke: t===0 && zeroLine ? 'var(--text-secondary)' : 'var(--grid)', 'stroke-width':1}, svg);
+    el('text', {x:m.l-6, y:Y(t)+4, 'text-anchor':'end'}, svg).textContent = fy(t);
+  });
+  xs.forEach((x,i) => { el('text', {x:X(i), y:H-6, 'text-anchor':'middle'}, svg).textContent = x; });
+  el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:color, 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}, svg);
+  ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:color, stroke:'var(--surface-1)', 'stroke-width':2}, svg));
+  // label last point
+  const li = ys.length-1;
+  el('text', {x:X(li), y:Y(ys[li])-10, 'text-anchor':'end', class:'lab'}, svg).textContent = fmt(ys[li], dec) + unit;
+  const cross = el('line', {y1:m.t, y2:H-m.b, stroke:'var(--text-secondary)', 'stroke-dasharray':'3 3', opacity:0}, svg);
+  const ring = el('circle', {r:6, fill:'none', stroke:color, 'stroke-width':2, opacity:0}, svg);
+  const hit = el('rect', {x:m.l, y:0, width:W-m.l-m.r, height:H, fill:'transparent'}, svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    let i = Math.round((px - m.l) / (W - m.l - m.r) * (xs.length-1));
+    i = Math.max(0, Math.min(xs.length-1, i));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', .6);
+    ring.setAttribute('cx', X(i)); ring.setAttribute('cy', Y(ys[i])); ring.setAttribute('opacity', 1);
+    showTip(e, `<b>${xs[i]}</b>${fmt(ys[i], dec)}${unit}`);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity',0); ring.setAttribute('opacity',0); hideTip(); });
+  $(target).appendChild(svg);
+}
+
+/* Horizontal bar chart */
+function barChart(target, rows, {unit='', dec=0, colorFn, rowH=24}={}){
+  const W = 460, m = {t:4, r:64, b:4, l:96}, H = m.t + m.b + rows.length*rowH;
+  const max = Math.max(...rows.map(r=>r.v));
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img'});
+  rows.forEach((r,i) => {
+    const y = m.t + i*rowH, bh = rowH - 6, w = Math.max(2, (W-m.l-m.r) * r.v / max);
+    el('text', {x:m.l-8, y:y+bh/2+4, 'text-anchor':'end', class:'lab'}, svg).textContent = r.k;
+    const g = el('g', {}, svg);
+    el('path', {d:`M${m.l},${y} h${w-4} a4,4 0 0 1 4,4 v${bh-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`, fill: colorFn ? colorFn(r) : 'var(--series-1)'}, g);
+    el('text', {x:m.l+w+6, y:y+bh/2+4}, svg).textContent = fmt(r.v, dec);
+    const hit = el('rect', {x:0, y:y-3, width:W, height:rowH, fill:'transparent'}, svg);
+    hit.addEventListener('mousemove', e => { g.style.opacity = .8; showTip(e, `<b>${r.k}</b>${fmt(r.v, dec)} ${unit}${r.extra||''}`); });
+    hit.addEventListener('mouseleave', () => { g.style.opacity = 1; hideTip(); });
+  });
+  $(target).appendChild(svg);
+}
+
+/* Sequential blue ramp: light → dark */
+const RAMP_L = ['#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+const RAMP_D = ['#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7'];
+function isDark(){ return getComputedStyle(document.documentElement).colorScheme === 'dark'; }
+function rampColor(t){ const r = isDark()?RAMP_D:RAMP_L; return r[Math.min(r.length-1, Math.floor(t*r.length))]; }
+
+function render(D){
+  ['#kpis','#chPop','#tbPop','#chKec','#tbKec','#chDens','#chLuas','#indikator'].forEach(s=>$(s).innerHTML='');
+  $('#note').innerHTML = `<b>Catatan data.</b> ${D.meta.catatan}`;
+  $('#foot').innerHTML = `Sumber: ${D.meta.sumber}. Data terakhir diperbarui ${D.meta.diperbarui}. ` +
+    `<a href="https://depokkota.bps.go.id" target="_blank" rel="noopener">depokkota.bps.go.id</a>`;
+
+  // KPI tiles
+  const pop = D.penduduk_tahunan.data, lastPop = pop[pop.length-1];
+  const dens = lastPop[1] / D.ringkasan.luas_km2;
+  const growth = (lastPop[1]/pop[pop.length-2][1]-1)*100;
+  const kpis = [
+    {lbl:`Penduduk ${lastPop[0]}`, val:fmt(lastPop[1]/1e6,2)+' jt', sub:`<span class="delta">▲ ${fmt(growth,2)}% dari ${pop[pop.length-2][0]}</span>`},
+    {lbl:'Luas wilayah', val:fmt(D.ringkasan.luas_km2,2)+' km²', sub:`${D.ringkasan.jumlah_kecamatan} kecamatan · ${D.ringkasan.jumlah_kelurahan} kelurahan`},
+    {lbl:'Kepadatan', val:fmt(dens), sub:'jiwa per km²'},
+  ];
+  D.indikator.forEach(ind => {
+    const a = ind.data[ind.data.length-1], b = ind.data[ind.data.length-2], d = a[1]-b[1];
+    const better = ind.arah==='naik_baik' ? d>0 : d<0;
+    kpis.push({lbl:`${ind.nama} ${a[0]}`, val:fmt(a[1],2)+ind.satuan,
+      sub:`<span class="delta ${better?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),2)}${ind.satuan?' poin':''} · ${better?'membaik':'memburuk'}</span> dari ${b[0]}`});
+  });
+  $('#kpis').innerHTML = kpis.map(k=>`<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join('');
+
+  // Population trend
+  lineChart('#chPop', pop, {dec:0, h:220, fmtY:v=>fmt(v/1e6,2)+' jt'});
+  table('#tbPop', ['Tahun','Penduduk (jiwa)'], pop.map(d=>[d[0], fmt(d[1])]));
+
+  // Kecamatan
+  const kec = D.kecamatan.data.map(k => ({...k, dens:k.penduduk/k.luas_km2}));
+  barChart('#chKec', [...kec].sort((a,b)=>b.penduduk-a.penduduk).map(k=>({k:k.nama, v:k.penduduk})), {unit:'jiwa'});
+  const dMax = Math.max(...kec.map(k=>k.dens)), dMin = Math.min(...kec.map(k=>k.dens));
+  barChart('#chDens', [...kec].sort((a,b)=>b.dens-a.dens).map(k=>({k:k.nama, v:k.dens, extra:`<br>${fmt(k.penduduk)} jiwa / ${fmt(k.luas_km2,2)} km²`})),
+    {unit:'jiwa/km²', colorFn:r=>rampColor((r.v-dMin)/(dMax-dMin+1e-9))});
+  barChart('#chLuas', [...kec].sort((a,b)=>b.luas_km2-a.luas_km2).map(k=>({k:k.nama, v:k.luas_km2})), {unit:'km²', dec:2, colorFn:()=>'var(--series-2)'});
+  table('#tbKec', ['Kecamatan','Luas (km²)','Penduduk','Kepadatan (jiwa/km²)'],
+    [...kec].sort((a,b)=>a.nama.localeCompare(b.nama)).map(k=>[k.nama, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]));
+
+  // Indicators
+  D.indikator.forEach(ind => {
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<h3>${ind.nama}</h3><p class="cap">${ind.satuan||'Indeks'} · ${ind.arah==='naik_baik'?'makin tinggi makin baik':'makin rendah makin baik'}</p><div id="ch-${ind.id}"></div><div class="tablewrap" id="tb-${ind.id}"></div>`;
+    $('#indikator').appendChild(c);
+    lineChart('#ch-'+ind.id, ind.data, {unit:ind.satuan, dec:2, zeroLine: ind.data.some(d=>d[1]<0), w:290, h:170});
+    table('#tb-'+ind.id, ['Tahun', ind.nama], ind.data.map(d=>[d[0], fmt(d[1],2)+ind.satuan]));
+  });
+}
+
+let DATA;
+fetch('data/depok.json').then(r=>r.json()).then(d => { DATA = d; render(d); })
+  .catch(() => { $('#note').textContent = 'Gagal memuat data/depok.json. Buka lewat server web (mis. GitHub Pages atau "python -m http.server").'; });
+
+$('#btnTables').onclick = e => {
+  const on = document.body.classList.toggle('showtables');
+  e.target.textContent = on ? 'Sembunyikan tabel' : 'Tampilkan tabel';
+  e.target.setAttribute('aria-pressed', on);
+};
+$('#btnTheme').onclick = () => {
+  document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+  if (DATA) render(DATA);
+};
+</script>
+</body>
+</html>
