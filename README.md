@@ -1,7 +1,9 @@
 # Dashboard Statistik Kota Depok
 
-Dashboard statis (HTML + JS murni, tanpa dependensi) tentang Kota Depok: kependudukan,
-kepadatan per kecamatan, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.
+Dashboard statis (HTML + JS murni, tanpa dependensi) tentang Kota Depok: peta interaktif 11 kecamatan,
+kependudukan, kepadatan, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi.
+
+Disusun oleh **Bagas Marendra** ([@bagasmarendra](https://github.com/bagasmarendra)).
 
 **Sumber data:** BPS Kota Depok ([depokkota.bps.go.id](https://depokkota.bps.go.id)),
 terutama publikasi *Kota Depok Dalam Angka*.
@@ -31,8 +33,16 @@ python scripts/fetch_bps.py ambil <var_id>
 
 ## Isi dashboard
 
+- Peta kecamatan yang bisa diwarnai menurut kepadatan, jumlah penduduk, atau luas
+
 - Ringkasan: penduduk, luas, kepadatan, IPM, % penduduk miskin, TPT, laju pertumbuhan ekonomi
 - Tren jumlah penduduk 2020–2024
 - Penduduk, kepadatan, dan luas wilayah per kecamatan (11 kecamatan)
 - Tren IPM, kemiskinan, pengangguran terbuka, dan pertumbuhan PDRB
-- Tombol tabel (tampilan data) dan mode gelap/terang
+- Tombol tabel data; tampilan gelap/terang mengikuti pengaturan perangkat
+
+## Sumber peta
+
+`data/depok-kecamatan.geojson` diambil dari batas kecamatan Kemendagri 2020
+([Alf-Anas/batas-administrasi-indonesia](https://github.com/Alf-Anas/batas-administrasi-indonesia)),
+hanya 11 kecamatan Kota Depok (kode 3276), lalu disederhanakan.

@@ -4,276 +4,385 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Statistik Kota Depok</title>
-<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS: jumlah penduduk, luas dan kepadatan per kecamatan, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi. Berisi kartu angka ringkasan, grafik garis dan batang dengan tooltip, tabel data, serta mode gelap.">
-
+<meta name="claude:search" content="Dashboard statistik Kota Depok dari data BPS: peta interaktif 11 kecamatan berwarna menurut kepadatan, jumlah penduduk, atau luas, ditambah tren penduduk, IPM, kemiskinan, pengangguran, dan pertumbuhan ekonomi. Tampilan bersih putih dan hijau dengan angka besar, grafik garis, batang peringkat, tooltip, dan tabel data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  color-scheme:light;
-  --bg:#f6f6f4; --surface-1:#ffffff; --border:#e4e4e0;
-  --text-primary:#191919; --text-secondary:#666666; --grid:#ececec;
-  --series-1:#257de0; --series-2:#f47230;
-  --good:#008a17; --bad:#d03b3b; --mid:#efefef;
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#07130d);
+  --ink:light-dark(#0b0b10,#eef5f0);
+  --muted:light-dark(#5b6160,#9fb0a7);
+  --line:light-dark(#e3e8e5,#1d3328);
+  --mist:light-dark(#eafaf2,#0d2219);
+  --green:#00a862;
+  --green-ink:light-dark(#007a47,#3fd18f);
+  --band-ink:#ffffff;
+  --bad:light-dark(#c93434,#ff7a7a);
+  --line-c:light-dark(#0b0b10,#eef5f0);
 }
-@media (prefers-color-scheme:dark){
-  :root:where(:not([data-theme="light"])){
-    color-scheme:dark;
-    --bg:#111111; --surface-1:#191919; --border:#2c2c2c;
-    --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
-    --series-1:#338ced; --series-2:#e76624;
-    --good:#0aac23; --bad:#eb6263; --mid:#383838;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#111111; --surface-1:#191919; --border:#2c2c2c;
-  --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2a2a2a;
-  --series-1:#338ced; --series-2:#e76624;
-  --good:#0aac23; --bad:#eb6263; --mid:#383838;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text-primary);
-  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:28px 24px 8px;max-width:1200px;margin:auto;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-header h1{margin:0;font-size:26px}
-header p{margin:4px 0 0;color:var(--text-secondary)}
-header .sp{flex:1}
-button{font:inherit;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
-button:hover{border-color:var(--text-secondary)}
-main{max-width:1200px;margin:auto;padding:8px 24px 40px}
-.note{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--series-2);border-radius:8px;padding:10px 14px;color:var(--text-secondary);font-size:13px;margin:8px 0 20px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
-.kpi .lbl{color:var(--text-secondary);font-size:13px}
-.kpi .val{font-size:28px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.kpi .sub{font-size:12px;color:var(--text-secondary)}
-.delta.good{color:var(--good)} .delta.bad{color:var(--bad)}
-h2{font-size:18px;margin:28px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px}
-@media (max-width:540px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px;position:relative}
-.card h3{margin:0;font-size:14px;font-weight:600}
-.card .cap{margin:2px 0 8px;font-size:12px;color:var(--text-secondary)}
-svg{display:block;width:100%;height:auto;overflow:visible}
-svg text{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}
-svg .lab{fill:var(--text-primary);font-size:12px}
-.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
-  border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);opacity:0;transition:opacity .1s;z-index:10}
-.tip b{display:block}
-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--text-secondary);font-weight:600;cursor:pointer;user-select:none}
-.tablewrap{display:none;margin-top:8px;overflow-x:auto}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+a{color:var(--green-ink)}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,path:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+
+/* top bar */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font-family:"Space Grotesk";font-weight:600;font-size:18px}
+.brand span{color:var(--green-ink)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.who b{color:var(--ink);font-weight:600}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-family:"Space Grotesk";font-weight:600;font-size:15px;flex:none}
+
+/* hero */
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:36px 0 10px;max-width:20ch}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 24px;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--mist);border-radius:20px;padding:16px;position:relative}
+.mapbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mapbar .lbl{font-size:14px;color:var(--muted);margin-right:4px}
+#map{width:100%;display:block;margin-top:8px;touch-action:manipulation}
+#map path{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .15s}
+#map path.sel{stroke:var(--line-c);stroke-width:2.5}
+#map text{font:600 12px Inter,sans-serif;pointer-events:none;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:4px}
+.scale i{height:10px;flex:1;max-width:240px;border-radius:5px}
+.side{display:grid;gap:20px;grid-template-rows:auto 1fr}
+.band{background:var(--green);color:var(--band-ink);border-radius:20px;padding:22px 24px}
+.band .k{font-size:15px;opacity:.9}
+.band .big{font-family:"Space Grotesk";font-size:clamp(44px,6vw,68px);line-height:1;margin:6px 0 8px;letter-spacing:-1px}
+.band .s{font-size:14px;opacity:.92}
+.detail{border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.detail h3{font-size:24px;margin:2px 0 12px}
+.detail .hint{font-size:14px;color:var(--muted);margin:0}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dl div{border-top:2px solid var(--line);padding-top:8px}
+.dl .num{font-size:24px;display:block;line-height:1.15}
+.dl small{color:var(--muted);font-size:13px}
+.rank{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* figures row */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin:40px 0 0}
+@media(max-width:800px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{padding:18px 18px 18px 0}
+.fig + .fig{padding-left:18px;border-left:1px solid var(--line)}
+@media(max-width:800px){.fig:nth-child(3){border-left:0;padding-left:0}.fig:nth-child(n+3){border-top:1px solid var(--line)}}
+.fig .t{font-size:14px;color:var(--muted)}
+.fig .num{font-size:clamp(30px,3.6vw,40px);line-height:1.1;display:block;margin:4px 0}
+.chg{font-size:13px;font-weight:600}
+.chg.good{color:var(--green-ink)}.chg.bad{color:var(--bad)}
+.chg span{font-weight:400;color:var(--muted)}
+
+/* sections */
+section{margin-top:56px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{width:100%;display:block}
+.chart text{fill:var(--muted);font:12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.chart .lab{fill:var(--ink);font-weight:600;font-size:13px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;padding:3px 0;border-radius:6px;cursor:pointer}
+.bar:hover,.bar.sel{background:var(--mist)}
+.bar .n{font-weight:500}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar .tr{height:14px}
+.bar .tr i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 32px}
+.multi h3{font-size:17px;margin:0}
+.multi p{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.tablewrap{display:none;margin-top:12px;overflow-x:auto}
 .showtables .tablewrap{display:block}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-footer{max-width:1200px;margin:auto;padding:0 24px 30px;color:var(--text-secondary);font-size:12px}
-footer a{color:inherit}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;opacity:0;transition:opacity .1s;z-index:10;max-width:240px}
+.tip b{display:block;font-size:14px}
+
+/* footer */
+footer{margin-top:72px;background:var(--mist);padding:36px 0}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px}
+@media(max-width:800px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+.card-id{display:flex;gap:14px;align-items:center}
+.card-id .avatar{width:56px;height:56px;font-size:22px}
+.card-id b{font-family:"Space Grotesk";font-size:20px;font-weight:600;display:block}
+.card-id span{color:var(--muted);font-size:14px}
+.notes{font-size:14px;color:var(--muted)}
+.notes p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Kota Depok dalam Angka</h1>
-    <p>Dashboard kependudukan, kesejahteraan, dan ekonomi · Sumber: BPS Kota Depok</p>
-  </div>
-  <div class="sp"></div>
-  <button id="btnTables" aria-pressed="false">Tampilkan tabel</button>
-  <button id="btnTheme">Mode gelap/terang</button>
-</header>
-<main>
-  <div class="note" id="note"></div>
 
-  <section class="kpis" id="kpis"></section>
+<div class="top"><div class="wrap">
+  <div class="brand">Depok <span>dalam Data</span></div>
+  <div class="who"><div class="avatar" aria-hidden="true">BM</div><div>Disusun oleh <b>Bagas Marendra</b></div></div>
+</div></div>
 
-  <h2>Kependudukan</h2>
-  <div class="grid2">
-    <div class="card">
-      <h3>Jumlah penduduk per tahun</h3>
-      <p class="cap">Jiwa · 2020 hasil SP2020, tahun berikutnya proyeksi</p>
-      <div id="chPop"></div>
-      <div class="tablewrap" id="tbPop"></div>
-    </div>
-    <div class="card">
-      <h3>Penduduk menurut kecamatan (SP2020)</h3>
-      <p class="cap">Jiwa · diurutkan dari terbesar</p>
-      <div id="chKec"></div>
-      <div class="tablewrap" id="tbKec"></div>
-    </div>
-  </div>
-  <div class="grid2" style="margin-top:12px">
-    <div class="card">
-      <h3>Kepadatan penduduk per kecamatan</h3>
-      <p class="cap">Jiwa per km² · warna makin kontras = makin padat</p>
-      <div id="chDens"></div>
-    </div>
-    <div class="card">
-      <h3>Luas wilayah per kecamatan</h3>
-      <p class="cap">km² · total ±200 km²</p>
-      <div id="chLuas"></div>
-    </div>
+<main class="wrap">
+  <div class="hero">
+    <h1 id="headline">Lebih dari 2,1 juta warga Depok tinggal di wilayah seluas 200 km²</h1>
+    <p class="lede">Kecamatan di tengah kota (Sukmajaya, Cipayung, Pancoran Mas) paling padat, sementara Sawangan, Bojongsari, dan Tapos di pinggiran masih lebih lega. Arahkan kursor atau ketuk kecamatan di peta untuk melihat angkanya.</p>
   </div>
 
-  <h2>Kesejahteraan &amp; ekonomi</h2>
-  <div class="grid" id="indikator"></div>
+  <div class="stage">
+    <div class="mapbox">
+      <div class="mapbar" role="group" aria-label="Warna peta menurut">
+        <span class="lbl">Warnai peta:</span>
+        <button data-m="dens" aria-pressed="true">Kepadatan</button>
+        <button data-m="penduduk" aria-pressed="false">Penduduk</button>
+        <button data-m="luas_km2" aria-pressed="false">Luas</button>
+      </div>
+      <svg id="map" role="img" aria-label="Peta 11 kecamatan Kota Depok"></svg>
+      <div class="scale"><span id="smin"></span><i id="sbar"></i><span id="smax"></span></div>
+    </div>
+    <div class="side">
+      <div class="band">
+        <div class="k" id="popK">Penduduk Kota Depok</div>
+        <div class="big num" id="popBig">–</div>
+        <div class="s" id="popS"></div>
+      </div>
+      <div class="detail" id="detail">
+        <p class="hint">Kecamatan terpilih</p>
+        <h3 id="dName">–</h3>
+        <div class="dl">
+          <div><span class="num" id="dPop">–</span><small>penduduk (SP2020)</small></div>
+          <div><span class="num" id="dLuas">–</span><small>luas km²</small></div>
+          <div><span class="num" id="dDens">–</span><small>jiwa per km²</small></div>
+        </div>
+        <div class="rank" id="dRank"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="figs" id="figs"></div>
+
+  <section>
+    <h2>Penduduk terus bertambah 1–2% per tahun</h2>
+    <p class="sub">Jumlah penduduk 2020 berasal dari Sensus Penduduk; tahun berikutnya hasil proyeksi BPS. Di kanan, peringkat kecamatan menurut ukuran yang dipilih di peta.</p>
+    <div class="two">
+      <div><svg class="chart" id="chPop" height="280"></svg><div class="tablewrap" id="tbPop"></div></div>
+      <div><div class="bars" id="bars"></div><div class="tablewrap" id="tbKec"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kesejahteraan membaik setelah pandemi</h2>
+    <p class="sub">Pengangguran dan kemiskinan sempat naik pada 2020–2021, lalu turun lagi; ekonomi kembali tumbuh di atas 5%.</p>
+    <div class="multi" id="multi"></div>
+  </section>
+
+  <div class="tools"><button id="btnTables" aria-pressed="false">Tampilkan tabel data</button></div>
 </main>
-<footer id="foot"></footer>
-<div class="tip" id="tip"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="card-id">
+      <div class="avatar" aria-hidden="true">BM</div>
+      <div><b>Bagas Marendra</b><span>Penyusun dashboard · <a href="https://github.com/bagasmarendra" target="_blank" rel="noopener">github.com/bagasmarendra</a></span></div>
+    </div>
+    <div class="notes">
+      <p id="srcNote"></p>
+      <p id="dataNote"></p>
+      <p id="mapNote"></p>
+    </div>
+  </div>
+</footer>
+<div class="tip" id="tip" role="status"></div>
 
 <script>
+{
 const $ = s => document.querySelector(s);
-const fmt = (v, d=0) => v.toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
-const tip = $('#tip');
-function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1; moveTip(e); }
-function moveTip(e){
-  const w = tip.offsetWidth, x = e.clientX + 14 + w > innerWidth ? e.clientX - w - 14 : e.clientX + 14;
-  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
-}
-function hideTip(){ tip.style.opacity = 0; }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d=0) => Number(v).toLocaleString('id-ID', {minimumFractionDigits:d, maximumFractionDigits:d});
 const NS = 'http://www.w3.org/2000/svg';
-function el(tag, attrs={}, parent){
-  const n = document.createElementNS(NS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(n);
-  return n;
-}
+const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const tip = $('#tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = (e.clientX + 16 + w > innerWidth ? e.clientX - w - 12 : e.clientX + 16) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; };
+const hideTip = () => tip.style.opacity = 0;
+
+/* sequential green ramp, light -> dark */
+const RAMP = ['#c9f0da','#93e0b6','#55c98d','#1faf6c','#008a50','#006a3d','#004a2b'];
+const ramp = t => RAMP[Math.max(0, Math.min(RAMP.length-1, Math.floor(t * RAMP.length)))];
+const labInk = t => t > 0.55 ? '#ffffff' : '#0b0b10';
+
+const METRIC = {
+  dens:     {nama:'Kepadatan', unit:'jiwa/km²', dec:0},
+  penduduk: {nama:'Penduduk',  unit:'jiwa',     dec:0},
+  luas_km2: {nama:'Luas',      unit:'km²',      dec:2},
+};
+let D, G, KEC, metric = 'dens', selected = null;
+
 function niceTicks(min, max, n=4){
-  const span = max - min || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
-  const step = [1,2,2.5,5,10].map(m=>m*mag).find(s => s >= step0);
-  const lo = Math.floor(min/step)*step, hi = Math.ceil(max/step)*step, t=[];
-  for (let v=lo; v<=hi+1e-9; v+=step) t.push(+v.toFixed(10));
+  const step0 = (max - min || 1) / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1,2,2.5,5,10].map(m => m*mag).find(s => s >= step0);
+  const t = []; for (let v = Math.floor(min/step)*step; v <= Math.ceil(max/step)*step + 1e-9; v += step) t.push(+v.toFixed(10));
   return t;
 }
-function table(target, head, rows){
-  const t = document.createElement('table');
-  t.innerHTML = '<thead><tr>' + head.map(h=>`<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
-    rows.map(r => '<tr>' + r.map(c=>`<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
-  $(target).appendChild(t);
+
+/* ---------- map ---------- */
+function drawMap(){
+  const svg = $('#map'); svg.innerHTML = '';
+  const W = svg.clientWidth || 600;
+  const rings = G.features.flatMap(f => f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat());
+  const pts = rings.flat();
+  const lon0 = Math.min(...pts.map(p=>p[0])), lon1 = Math.max(...pts.map(p=>p[0]));
+  const lat0 = Math.min(...pts.map(p=>p[1])), lat1 = Math.max(...pts.map(p=>p[1]));
+  const kx = Math.cos((lat0+lat1)/2 * Math.PI/180);
+  const pad = 8, s = (W - 2*pad) / ((lon1-lon0) * kx);
+  const H = Math.round((lat1-lat0) * s + 2*pad);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  const P = ([x,y]) => [pad + (x-lon0)*kx*s, pad + (lat1-y)*s];
+  const vals = KEC.map(k => k[metric]), vmin = Math.min(...vals), vmax = Math.max(...vals);
+  const tOf = v => (v - vmin) / (vmax - vmin || 1);
+  const labels = [];
+  G.features.forEach(f => {
+    const k = KEC.find(k => k.nama.toLowerCase() === f.properties.nama.toLowerCase());
+    if (!k) return;
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const d = polys.map(poly => poly.map(r => 'M' + r.map(p => P(p).map(n=>n.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
+    const t = tOf(k[metric]);
+    const path = el('path', {d, fill: ramp(t), tabindex: 0, 'aria-label': `${k.nama}: ${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}`}, svg);
+    if (selected === k.nama) path.classList.add('sel');
+    path.addEventListener('mousemove', e => showTip(e, `<b>${esc(k.nama)}</b>${fmt(k[metric], METRIC[metric].dec)} ${METRIC[metric].unit}`));
+    path.addEventListener('mouseenter', () => select(k.nama, false));
+    path.addEventListener('mouseleave', hideTip);
+    path.addEventListener('click', () => select(k.nama));
+    path.addEventListener('focus', () => select(k.nama));
+    // label at area-weighted centroid of largest ring
+    const ring = polys.map(p => p[0]).sort((a,b) => b.length - a.length)[0].map(P);
+    let A=0, cx=0, cy=0;
+    for (let i=0, j=ring.length-1; i<ring.length; j=i++){ const c = ring[j][0]*ring[i][1] - ring[i][0]*ring[j][1]; A+=c; cx+=(ring[j][0]+ring[i][0])*c; cy+=(ring[j][1]+ring[i][1])*c; }
+    labels.push({x:cx/(3*A), y:cy/(3*A), nama:k.nama, t});
+  });
+  const small = W < 480;
+  labels.forEach(l => {
+    const tx = el('text', {x:l.x, y:l.y+4, 'text-anchor':'middle', fill: labInk(l.t), stroke: l.t > 0.55 ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.55)'}, svg);
+    tx.textContent = small ? l.nama.split(' ')[0] : l.nama;
+    if (small) tx.style.fontSize = '11px';
+  });
+  $('#sbar').style.background = `linear-gradient(90deg, ${RAMP.join(',')})`;
+  $('#smin').textContent = fmt(vmin, METRIC[metric].dec);
+  $('#smax').textContent = fmt(vmax, METRIC[metric].dec) + ' ' + METRIC[metric].unit;
 }
 
-/* Line chart: one series, one axis, crosshair + tooltip */
-function lineChart(target, data, {unit='', dec=2, color='var(--series-1)', zeroLine=false, h=180, w=420, fmtY}={}){
-  const W = w, H = h, m = {t:16, r:16, b:24, l:40};
+function select(nama, redraw = true){
+  selected = nama;
+  const k = KEC.find(k => k.nama === nama);
+  $('#dName').textContent = k.nama;
+  $('#dPop').textContent = fmt(k.penduduk);
+  $('#dLuas').textContent = fmt(k.luas_km2, 2);
+  $('#dDens').textContent = fmt(k.dens);
+  const order = [...KEC].sort((a,b) => b[metric] - a[metric]);
+  const r = order.findIndex(x => x.nama === nama) + 1;
+  $('#dRank').textContent = `Peringkat ${r} dari ${KEC.length} kecamatan menurut ${METRIC[metric].nama.toLowerCase()}.`;
+  document.querySelectorAll('#map path').forEach(p => p.classList.toggle('sel', p.getAttribute('aria-label').startsWith(nama + ':')));
+  document.querySelectorAll('.bar').forEach(b => b.classList.toggle('sel', b.dataset.k === nama));
+}
+
+/* ---------- ranking bars (HTML) ---------- */
+function drawBars(){
+  const order = [...KEC].sort((a,b) => b[metric] - a[metric]), max = order[0][metric];
+  $('#bars').innerHTML = order.map(k => `<div class="bar${k.nama===selected?' sel':''}" data-k="${esc(k.nama)}"><span class="n">${esc(k.nama)}</span><span class="tr"><i style="width:${(k[metric]/max*100).toFixed(1)}%"></i></span><span class="v">${fmt(k[metric], METRIC[metric].dec)}</span></div>`).join('')
+    + `<p class="sub" style="margin:8px 0 0;font-size:13px">${METRIC[metric].nama} (${METRIC[metric].unit})</p>`;
+  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => select(b.dataset.k)));
+}
+
+/* ---------- line chart drawn at its width ---------- */
+function lineChart(svg, data, {unit='', dec=2, fy, zero=false}){
+  svg.innerHTML = '';
+  const W = svg.clientWidth || 400, H = +svg.getAttribute('height'), m = {t:22, r:22, b:26, l:56};
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const xs = data.map(d=>d[0]), ys = data.map(d=>d[1]);
-  let yMin = Math.min(...ys), yMax = Math.max(...ys);
-  if (zeroLine){ yMin = Math.min(0, yMin); yMax = Math.max(0, yMax); }
-  const pad = (yMax - yMin) * 0.15 || 1;
-  const ticks = niceTicks(yMin - pad, yMax + pad);
-  const y0 = ticks[0], y1 = ticks[ticks.length-1];
-  const X = i => m.l + (W - m.l - m.r) * (xs.length === 1 ? .5 : i/(xs.length-1));
-  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - y0)/(y1 - y0));
-  const fy = fmtY || (v => fmt(v, Number.isInteger(v)?0:1));
-  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img'});
-  ticks.forEach(t => {
-    el('line', {x1:m.l, x2:W-m.r, y1:Y(t), y2:Y(t), stroke: t===0 && zeroLine ? 'var(--text-secondary)' : 'var(--grid)', 'stroke-width':1}, svg);
-    el('text', {x:m.l-6, y:Y(t)+4, 'text-anchor':'end'}, svg).textContent = fy(t);
-  });
-  xs.forEach((x,i) => { el('text', {x:X(i), y:H-6, 'text-anchor':'middle'}, svg).textContent = x; });
-  el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:color, 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}, svg);
-  ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:color, stroke:'var(--surface-1)', 'stroke-width':2}, svg));
-  // label last point
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (zero){ lo = Math.min(lo,0); hi = Math.max(hi,0); }
+  const pad = (hi-lo)*.15 || 1, ticks = niceTicks(lo-pad, hi+pad), y0 = ticks[0], y1 = ticks.at(-1);
+  const X = i => m.l + (W-m.l-m.r) * i/(xs.length-1), Y = v => m.t + (H-m.t-m.b) * (1-(v-y0)/(y1-y0));
+  const f = fy || (v => fmt(v, Number.isInteger(v)?0:1));
+  ticks.forEach(t => { el('line', {x1:m.l, x2:W-m.r, y1:Y(t), y2:Y(t), stroke: zero && t===0 ? 'var(--muted)' : 'var(--line)'}, svg); el('text', {x:m.l-8, y:Y(t)+4, 'text-anchor':'end'}, svg).textContent = f(t); });
+  xs.forEach((x,i) => el('text', {x:X(i), y:H-6, 'text-anchor':'middle'}, svg).textContent = x);
+  el('path', {d:`M${X(0)},${Y(ys[0])}` + ys.map((v,i)=>`L${X(i)},${Y(v)}`).join('') + `L${X(ys.length-1)},${Y(y0)}L${X(0)},${Y(y0)}Z`, fill:'var(--green)', opacity:.12}, svg);
+  el('path', {d: ys.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(''), fill:'none', stroke:'var(--green)', 'stroke-width':2.5, 'stroke-linejoin':'round'}, svg);
+  ys.forEach((v,i) => el('circle', {cx:X(i), cy:Y(v), r:4, fill:'var(--green)', stroke:'var(--bg)', 'stroke-width':2}, svg));
   const li = ys.length-1;
-  el('text', {x:X(li), y:Y(ys[li])-10, 'text-anchor':'end', class:'lab'}, svg).textContent = fmt(ys[li], dec) + unit;
-  const cross = el('line', {y1:m.t, y2:H-m.b, stroke:'var(--text-secondary)', 'stroke-dasharray':'3 3', opacity:0}, svg);
-  const ring = el('circle', {r:6, fill:'none', stroke:color, 'stroke-width':2, opacity:0}, svg);
-  const hit = el('rect', {x:m.l, y:0, width:W-m.l-m.r, height:H, fill:'transparent'}, svg);
+  el('text', {x:X(li), y:Y(ys[li])-12, 'text-anchor':'end', class:'lab'}, svg).textContent = fmt(ys[li], dec) + unit;
+  const cross = el('line', {y1:m.t, y2:H-m.b, stroke:'var(--muted)', 'stroke-dasharray':'3 3', opacity:0}, svg);
+  const hit = el('rect', {x:m.l-10, y:0, width:W-m.l-m.r+20, height:H, fill:'transparent'}, svg);
   hit.addEventListener('mousemove', e => {
     const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
-    let i = Math.round((px - m.l) / (W - m.l - m.r) * (xs.length-1));
-    i = Math.max(0, Math.min(xs.length-1, i));
-    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', .6);
-    ring.setAttribute('cx', X(i)); ring.setAttribute('cy', Y(ys[i])); ring.setAttribute('opacity', 1);
+    const i = Math.max(0, Math.min(xs.length-1, Math.round((px-m.l)/(W-m.l-m.r)*(xs.length-1))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', .7);
     showTip(e, `<b>${xs[i]}</b>${fmt(ys[i], dec)}${unit}`);
   });
-  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity',0); ring.setAttribute('opacity',0); hideTip(); });
-  $(target).appendChild(svg);
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
 }
 
-/* Horizontal bar chart */
-function barChart(target, rows, {unit='', dec=0, colorFn, rowH=24}={}){
-  const W = 460, m = {t:4, r:64, b:4, l:96}, H = m.t + m.b + rows.length*rowH;
-  const max = Math.max(...rows.map(r=>r.v));
-  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img'});
-  rows.forEach((r,i) => {
-    const y = m.t + i*rowH, bh = rowH - 6, w = Math.max(2, (W-m.l-m.r) * r.v / max);
-    el('text', {x:m.l-8, y:y+bh/2+4, 'text-anchor':'end', class:'lab'}, svg).textContent = r.k;
-    const g = el('g', {}, svg);
-    el('path', {d:`M${m.l},${y} h${w-4} a4,4 0 0 1 4,4 v${bh-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`, fill: colorFn ? colorFn(r) : 'var(--series-1)'}, g);
-    el('text', {x:m.l+w+6, y:y+bh/2+4}, svg).textContent = fmt(r.v, dec);
-    const hit = el('rect', {x:0, y:y-3, width:W, height:rowH, fill:'transparent'}, svg);
-    hit.addEventListener('mousemove', e => { g.style.opacity = .8; showTip(e, `<b>${r.k}</b>${fmt(r.v, dec)} ${unit}${r.extra||''}`); });
-    hit.addEventListener('mouseleave', () => { g.style.opacity = 1; hideTip(); });
-  });
-  $(target).appendChild(svg);
+function table(target, head, rows){
+  $(target).innerHTML = `<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
-/* Sequential blue ramp: light → dark */
-const RAMP_L = ['#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
-const RAMP_D = ['#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7'];
-function isDark(){ return getComputedStyle(document.documentElement).colorScheme === 'dark'; }
-function rampColor(t){ const r = isDark()?RAMP_D:RAMP_L; return r[Math.min(r.length-1, Math.floor(t*r.length))]; }
-
-function render(D){
-  ['#kpis','#chPop','#tbPop','#chKec','#tbKec','#chDens','#chLuas','#indikator'].forEach(s=>$(s).innerHTML='');
-  $('#note').innerHTML = `<b>Catatan data.</b> ${D.meta.catatan}`;
-  $('#foot').innerHTML = `Sumber: ${D.meta.sumber}. Data terakhir diperbarui ${D.meta.diperbarui}. ` +
-    `<a href="https://depokkota.bps.go.id" target="_blank" rel="noopener">depokkota.bps.go.id</a>`;
-
-  // KPI tiles
-  const pop = D.penduduk_tahunan.data, lastPop = pop[pop.length-1];
-  const dens = lastPop[1] / D.ringkasan.luas_km2;
-  const growth = (lastPop[1]/pop[pop.length-2][1]-1)*100;
-  const kpis = [
-    {lbl:`Penduduk ${lastPop[0]}`, val:fmt(lastPop[1]/1e6,2)+' jt', sub:`<span class="delta">▲ ${fmt(growth,2)}% dari ${pop[pop.length-2][0]}</span>`},
-    {lbl:'Luas wilayah', val:fmt(D.ringkasan.luas_km2,2)+' km²', sub:`${D.ringkasan.jumlah_kecamatan} kecamatan · ${D.ringkasan.jumlah_kelurahan} kelurahan`},
-    {lbl:'Kepadatan', val:fmt(dens), sub:'jiwa per km²'},
-  ];
-  D.indikator.forEach(ind => {
-    const a = ind.data[ind.data.length-1], b = ind.data[ind.data.length-2], d = a[1]-b[1];
-    const better = ind.arah==='naik_baik' ? d>0 : d<0;
-    kpis.push({lbl:`${ind.nama} ${a[0]}`, val:fmt(a[1],2)+ind.satuan,
-      sub:`<span class="delta ${better?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),2)}${ind.satuan?' poin':''} · ${better?'membaik':'memburuk'}</span> dari ${b[0]}`});
-  });
-  $('#kpis').innerHTML = kpis.map(k=>`<div class="kpi"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join('');
-
-  // Population trend
-  lineChart('#chPop', pop, {dec:0, h:220, fmtY:v=>fmt(v/1e6,2)+' jt'});
-  table('#tbPop', ['Tahun','Penduduk (jiwa)'], pop.map(d=>[d[0], fmt(d[1])]));
-
-  // Kecamatan
-  const kec = D.kecamatan.data.map(k => ({...k, dens:k.penduduk/k.luas_km2}));
-  barChart('#chKec', [...kec].sort((a,b)=>b.penduduk-a.penduduk).map(k=>({k:k.nama, v:k.penduduk})), {unit:'jiwa'});
-  const dMax = Math.max(...kec.map(k=>k.dens)), dMin = Math.min(...kec.map(k=>k.dens));
-  barChart('#chDens', [...kec].sort((a,b)=>b.dens-a.dens).map(k=>({k:k.nama, v:k.dens, extra:`<br>${fmt(k.penduduk)} jiwa / ${fmt(k.luas_km2,2)} km²`})),
-    {unit:'jiwa/km²', colorFn:r=>rampColor((r.v-dMin)/(dMax-dMin+1e-9))});
-  barChart('#chLuas', [...kec].sort((a,b)=>b.luas_km2-a.luas_km2).map(k=>({k:k.nama, v:k.luas_km2})), {unit:'km²', dec:2, colorFn:()=>'var(--series-2)'});
-  table('#tbKec', ['Kecamatan','Luas (km²)','Penduduk','Kepadatan (jiwa/km²)'],
-    [...kec].sort((a,b)=>a.nama.localeCompare(b.nama)).map(k=>[k.nama, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]));
-
-  // Indicators
-  D.indikator.forEach(ind => {
-    const c = document.createElement('div'); c.className='card';
-    c.innerHTML = `<h3>${ind.nama}</h3><p class="cap">${ind.satuan||'Indeks'} · ${ind.arah==='naik_baik'?'makin tinggi makin baik':'makin rendah makin baik'}</p><div id="ch-${ind.id}"></div><div class="tablewrap" id="tb-${ind.id}"></div>`;
-    $('#indikator').appendChild(c);
-    lineChart('#ch-'+ind.id, ind.data, {unit:ind.satuan, dec:2, zeroLine: ind.data.some(d=>d[1]<0), w:290, h:170});
-    table('#tb-'+ind.id, ['Tahun', ind.nama], ind.data.map(d=>[d[0], fmt(d[1],2)+ind.satuan]));
-  });
+function drawCharts(){
+  lineChart($('#chPop'), D.penduduk_tahunan.data, {dec:0, fy: v => fmt(v/1e6, 2) + ' jt'});
+  D.indikator.forEach(ind => lineChart($('#ch-'+ind.id), ind.data, {unit:ind.satuan, dec:2, zero: ind.data.some(d=>d[1]<0)}));
 }
 
-let DATA;
-fetch('data/depok.json').then(r=>r.json()).then(d => { DATA = d; render(d); })
-  .catch(() => { $('#note').textContent = 'Gagal memuat data/depok.json. Buka lewat server web (mis. GitHub Pages atau "python -m http.server").'; });
+function init(){
+  KEC = D.kecamatan.data.map(k => ({...k, dens: k.penduduk / k.luas_km2}));
+  const pop = D.penduduk_tahunan.data, last = pop.at(-1), prev = pop.at(-2);
+  $('#popK').textContent = `Penduduk Kota Depok, ${last[0]}`;
+  $('#popBig').textContent = fmt(last[1]/1e6, 2) + ' juta';
+  $('#popS').textContent = `+${fmt((last[1]/prev[1]-1)*100, 2)}% dari ${prev[0]} · ${fmt(last[1]/D.ringkasan.luas_km2)} jiwa per km² · ${D.ringkasan.jumlah_kecamatan} kecamatan, ${D.ringkasan.jumlah_kelurahan} kelurahan`;
 
-$('#btnTables').onclick = e => {
+  $('#figs').innerHTML = D.indikator.map(ind => {
+    const a = ind.data.at(-1), b = ind.data.at(-2), d = a[1]-b[1];
+    const good = ind.arah === 'naik_baik' ? d > 0 : d < 0;
+    return `<div class="fig"><div class="t">${esc(ind.nama)} ${a[0]}</div><span class="num">${fmt(a[1],2)}${esc(ind.satuan)}</span><div class="chg ${good?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),2)} ${good?'membaik':'melambat'} <span>dari ${b[0]}</span></div></div>`;
+  }).join('');
+
+  $('#multi').innerHTML = D.indikator.map(ind => `<div><h3>${esc(ind.nama)}</h3><p>${ind.satuan ? esc(ind.satuan) : 'Indeks'} · ${ind.arah==='naik_baik'?'makin tinggi makin baik':'makin rendah makin baik'}</p><svg class="chart" id="ch-${ind.id}" height="190"></svg><div class="tablewrap" id="tb-${ind.id}"></div></div>`).join('');
+  D.indikator.forEach(ind => table('#tb-'+ind.id, ['Tahun', ind.nama], ind.data.map(d => [d[0], fmt(d[1],2)+ind.satuan])));
+  table('#tbPop', ['Tahun','Penduduk (jiwa)'], pop.map(d => [d[0], fmt(d[1])]));
+  table('#tbKec', ['Kecamatan','Luas (km²)','Penduduk','Kepadatan'], [...KEC].sort((a,b)=>a.nama.localeCompare(b.nama)).map(k => [k.nama, fmt(k.luas_km2,2), fmt(k.penduduk), fmt(k.dens)]));
+
+  $('#srcNote').innerHTML = `<b>Sumber data:</b> ${esc(D.meta.sumber)}. Diperbarui ${esc(D.meta.diperbarui)}.`;
+  $('#dataNote').textContent = D.meta.catatan;
+  $('#mapNote').textContent = 'Peta: ' + (G.properties?.sumber || 'batas kecamatan Kemendagri 2020') + '.';
+
+  selected = [...KEC].sort((a,b)=>b.dens-a.dens)[0].nama;
+  drawMap(); drawBars(); drawCharts(); select(selected);
+
+  document.querySelectorAll('.mapbar button').forEach(b => b.addEventListener('click', () => {
+    metric = b.dataset.m;
+    document.querySelectorAll('.mapbar button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawMap(); drawBars(); select(selected);
+  }));
+  let lastW = innerWidth;
+  const ro = new ResizeObserver(() => { if (innerWidth === lastW) return; lastW = innerWidth; drawMap(); drawCharts(); select(selected); });
+  ro.observe(document.body);
+}
+
+$('#btnTables').addEventListener('click', e => {
   const on = document.body.classList.toggle('showtables');
-  e.target.textContent = on ? 'Sembunyikan tabel' : 'Tampilkan tabel';
-  e.target.setAttribute('aria-pressed', on);
-};
-$('#btnTheme').onclick = () => {
-  document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
-  if (DATA) render(DATA);
-};
+  e.currentTarget.setAttribute('aria-pressed', on);
+  e.currentTarget.textContent = on ? 'Sembunyikan tabel data' : 'Tampilkan tabel data';
+});
+
+Promise.all([fetch('data/depok.json').then(r=>r.json()), fetch('data/depok-kecamatan.geojson').then(r=>r.json())])
+  .then(([d, g]) => { D = d; G = g; init(); })
+  .catch(err => { $('#headline').textContent = 'Data gagal dimuat'; document.querySelector('.lede').textContent = 'Buka halaman ini lewat server web (GitHub Pages atau "python -m http.server"), bukan langsung dari file.'; console.error(err); });
+}
 </script>
 </body>
 </html>
